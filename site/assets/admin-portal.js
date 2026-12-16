@@ -4,18 +4,18 @@
  if(typeof SAG=="undefined"||!VIEWS.sadmin)return;
  const AP={to:"",subject:"",body:""};
  const add=(group,items,after)=>{let g=SAG.find(x=>x[0]==group);if(!g){g=[group,[]];const i=SAG.findIndex(x=>x[0]==after);SAG.splice(i<0?SAG.length:i+1,0,g)}g[1].push(...items)};
- add("Today",[["approvals","Approvals"]]);
+ add("Today",[["approvals","Approvals"],["boards","Dashboards"]]);
  add("Sellers",[["sellers","All sellers"],["invites","Invitations"]]);
  add("Outreach",[["mail","Emails"],["subs","Subscribers"]],"Catalogue");
  add("Tools",[["tools","Warehouse and finance"]],"Money");
  add("Customers",[["customers","All customers"]],"Sellers");
  add("Money",[["checks","Money checks"]]);
  add("Settings",[["audit","Audit trail"]]);
- Object.assign(SAI,{customers:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",checks:"M5 4h14v16H5zM8 9h8M8 13h8M8 17l2 2 4-4",audit:"M12 7v5l3 2M12 3a9 9 0 1 0 9 9",approvals:"M9 12l2 2 4-4M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6z",sellers:"M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6",invites:"M3 6h18v12H3zM3 7l9 6 9-6",mail:"M4 4h16v12H8l-4 4zM8 9h8M8 12h5",subs:"M16 11a4 4 0 1 0-8 0M4 21c0-4 4-6 8-6s8 2 8 6M19 8v4M21 10h-4",tools:"M14 7a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-2-2z"});
- Object.assign(SAT,{customers:"Everyone with an account, with their orders and amount paid.",checks:"Orders and balances that need a second look. Nothing is changed here.",audit:"Who did what in admin, and when.",approvals:"Listings, seller applications, ID checks and cash outs waiting for you.",sellers:"Every shop, with WhatsApp and email contact.",
+ Object.assign(SAI,{boards:"M4 20V10h4v10zM10 20V4h4v16zM16 20v-7h4v7z",customers:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",checks:"M5 4h14v16H5zM8 9h8M8 13h8M8 17l2 2 4-4",audit:"M12 7v5l3 2M12 3a9 9 0 1 0 9 9",approvals:"M9 12l2 2 4-4M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6z",sellers:"M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6",invites:"M3 6h18v12H3zM3 7l9 6 9-6",mail:"M4 4h16v12H8l-4 4zM8 9h8M8 12h5",subs:"M16 11a4 4 0 1 0-8 0M4 21c0-4 4-6 8-6s8 2 8 6M19 8v4M21 10h-4",tools:"M14 7a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-2-2z"});
+ Object.assign(SAT,{boards:"Sales, money, stock, warehouse, customers, marketing and countries, from your real records.",customers:"Everyone with an account, with their orders and amount paid.",checks:"Orders and balances that need a second look. Nothing is changed here.",audit:"Who did what in admin, and when.",approvals:"Listings, seller applications, ID checks and cash outs waiting for you.",sellers:"Every shop, with WhatsApp and email contact.",
   invites:"Invite a seller by WhatsApp or email. Each invitation creates a one-use supplier code.",mail:"Write to sellers, members or subscribers, and see what was sent.",
   subs:"People who signed up for the newsletter.",tools:"Open the other admin screens."});
- const MINE={customers:["admin_customers_v1"],checks:["admin_money_checks_v1"],audit:["admin_audit_v1"],approvals:["admin_approval_queue"],sellers:["admin_sellers"],invites:["admin_invites"],mail:["admin_mail_log"],subs:["admin_subscribers"]};
+ const MINE={boards:["admin_dashboards_v1"],customers:["admin_customers_v1"],checks:["admin_money_checks_v1"],audit:["admin_audit_v1"],approvals:["admin_approval_queue"],sellers:["admin_sellers"],invites:["admin_invites"],mail:["admin_mail_log"],subs:["admin_subscribers"]};
  const redraw=()=>{if(VN=="sadmin"&&vw.open)renderView()};
  const why=e=>{const m=(e&&e.message)||String(e);return /schema cache|does not exist/i.test(m)?"Run backend/supabase-admin-portal.sql in Supabase to switch this on.":/daily_limit/.test(m)?"Daily email limit reached. Try again tomorrow.":/missing_details/.test(m)?"Fill in every field.":m};
  const load0=saLoad;
@@ -46,6 +46,8 @@
  const finder=label=>`<input id="ap_find" class="apfind" type="search" placeholder="${label}" aria-label="${label}">`;
 
  const page={
+  boards(l){if(!l)return "";const names=[...new Set(l.map(r=>r.board))];
+   return `<div class="aprow"><button class="btn sm o" data-ap="boardcsv:">Download all</button></div>`+(names.map(n=>box(e2(n),table(["Measure","Count","Amount"],l.filter(r=>r.board===n).map(r=>`<tr><td>${e2(r.label)}</td><td>${Number(r.n||0).toLocaleString("en-PK")}</td><td>${r.money==null?"":money(r.money)}</td></tr>`),""))).join("")||`<p class="sub apempty">Nothing to show yet.</p>`)+box("SEO",`<p class="sub apempty">Search figures are not collected on this site. They come from Google Search Console.</p>`)},
   customers(l){if(!l)return "";return box(`Customers (${l.length})`,finder("Find by email")+`<div class="aprow"><button class="btn sm o" data-ap="custcsv:">Download list</button></div>`+
    table(["Email","Joined","Orders","Paid","Last order","Type"],l.map(c=>`<tr><td><b>${e2(c.email)}</b></td><td>${day(c.created_at)}</td><td>${c.orders}</td><td>${money(c.paid)}</td><td>${day(c.last_order)}</td><td><span class="chip ${c.seller?"mint":"sz"}">${c.seller?"Seller":"Buyer"}</span></td></tr>`),"No customers yet."))},
   checks(l){if(!l)return "";return box(`Money checks (${l.length})`,table(["What to look at","Where","Detail","Amount"],l.map(x=>`<tr><td><b>${e2(x.issue)}</b></td><td>${e2(x.ref)}</td><td>${e2(x.detail)}</td><td>${money(x.amount)}</td></tr>`),"Everything adds up. Nothing to check."))},
@@ -76,6 +78,7 @@
  VIEWS.sadmin.click=async function(e,a){
   const b=e.target.closest("[data-ap]");if(!b)return click0&&click0.call(this,e,a);
   const s=b.dataset.ap,i=s.indexOf(":"),act=s.slice(0,i),id=s.slice(i+1);if(b.disabled)return;
+  if(act=="boardcsv")return saveCsv("dashboards.csv",[["Dashboard","Measure","Count","Amount PKR"],...((SA.d&&SA.d.v)||[]).map(r=>[r.board,r.label,r.n,r.money])]);
   if(act=="custcsv")return saveCsv("customers.csv",[["Email","Joined","Orders","Paid PKR","Last order","Seller"],...((SA.d&&SA.d.v)||[]).map(c=>[c.email,c.created_at,c.orders,c.paid,c.last_order,c.seller?"yes":"no"])]);
   if(act=="auditcsv")return saveCsv("audit-trail.csv",[["When","Who","Action","Item","Note"],...((SA.d&&SA.d.v)||[]).map(a=>[a.created_at,a.who,a.action,a.target,a.note])]);
   if(act=="mailto"){AP.to=id;return go("mail")}
