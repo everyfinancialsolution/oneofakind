@@ -49,10 +49,12 @@
       const { sb, uid, prof, root, esc, rs, say, panel, empty, must, ask, reload } = c;
       let editing = null;
       const admin = !!prof.is_admin, pick = new Set();
-      let meta = {}, moves = [], ctl = null, counted = [];
+      let meta = {}, moves = [], trail = [], ctl = null, counted = [];
       let items = [], places = [], stock = [], find = new URLSearchParams(location.search).get("item") || "", filter = "all", made = "";
       const place = id => places.find(p => p.id === id) || { code: "?", name: "?" };
       const held = id => stock.find(s => s.listing_id === id);
+      // age counts from the received date, then the listing date; the last edit is only a fallback
+      const since = l => new Date((meta[l.id] || {}).received_at || l.created_at || l.updated_at);
       const spot = id => { const s = held(id); return s ? `${place(s.location_id).code} ${s.shelf}`.trim() : ""; };
       const shown = () => {
         const q = find.trim().toLowerCase(), num = (q.match(/(?:item=|ooak-)?0*(\d+)$/) || [])[1];
@@ -94,13 +96,14 @@
             ${admin ? `<label class="f"><span>Owner of the stock</span><select id="k_o"><option value="seller"${m.ownership !== "platform" ? " selected" : ""}>Seller</option><option value="platform"${m.ownership === "platform" ? " selected" : ""}>Platform (ONE OF A KIND)</option></select></label>` : ""}
             ${field("k_n", "Note for the history", "", 'maxlength="200" placeholder="Why did this change?"')}
             <div class="cta"><button class="btn p">Save</button><button type="button" class="btn" data-a="ctlcancel">Cancel</button></div></form>`; },
-        moves: () => panel(`Stock history (${moves.length})`, moves.length ? moves.map(m => `<div class="scrow"><div class="scinfo"><b>${m.kind} ${m.qty_delta > 0 ? "+" : ""}${m.qty_delta}</b><span class="sub">${sku(m.listing_id)} · ${day(m.created_at)}${m.note ? " · " + esc(m.note) : ""}</span></div></div>`).join("") : empty("No stock changes recorded yet. Save stock details on an item to start the history.")),
+        moves: () => panel(`Stock history (${moves.length})`, moves.length ? moves.map(m => `<div class="scrow"><div class="scinfo"><b>${m.kind} ${m.qty_delta > 0 ? "+" : ""}${m.qty_delta}</b><span class="sub">${sku(m.listing_id)} · ${day(m.created_at)}${m.note ? " · " + esc(m.note) : ""}</span></div></div>`).join("") : empty("No stock changes recorded yet. Save stock details on an item to start the history."))
+          + panel(`Warehouse moves (${trail.length})`, trail.length ? trail.map(h => `<div class="scrow"><div class="scinfo"><b>${h.from_status ? "" : "Received · "}${esc(place(h.to_location).code)} ${esc(h.to_shelf || "")} · ${esc(h.to_status)}</b><span class="sub">${h.listing_id ? sku(h.listing_id) + " · " : ""}${day(h.changed_at)}${h.from_status ? " · was " + esc(place(h.from_location).code) + " " + esc(h.from_shelf || "") + " · " + esc(h.from_status) : ""}</span></div></div>`).join("") : empty("No warehouse moves recorded yet.")),
         age: () => { const now = Date.now(), B = [["0 to 30 days", 0, 30], ["31 to 60 days", 31, 60], ["61 to 90 days", 61, 90], ["Over 90 days", 91, 1e9]];
-          const open = items.filter(l => l.status !== "sold").map(l => ({ l, d: Math.floor((now - new Date((meta[l.id] || {}).received_at || l.updated_at)) / 864e5) }));
+          const open = items.filter(l => l.status !== "sold").map(l => ({ l, d: Math.floor((now - since(l)) / 864e5) }));
           return stats(B.map(b => [b[0], open.filter(x => x.d >= b[1] && x.d <= b[2]).length]))
             + panel("Oldest stock first", open.length ? open.sort((a, b) => b.d - a.d).slice(0, 50).map(x => `<div class="scrow"><div class="scinfo"><b>${esc((x.l.data || {}).t || "Untitled")}</b><span class="sub">${sku(x.l.id)} · ${x.d} days · ${rs(x.l.price)}</span></div><div class="scacts"><button class="btn sm" data-a="ctl:${x.l.id}">Stock</button></div></div>`).join("") : empty("No unsold stock."))
             + `<div class="cta"><button class="btn sm" data-a="agecsv">Export ageing CSV</button></div>`; },
-        count: () => `<form class="card" id="sccount"><h3>Stock count</h3><p class="sub">Enter what you counted. Differences are recorded in the history.</p>${items.filter(l => l.status !== "sold").slice(0, 100).map(l => `<label class="f"><span>${esc((l.data || {}).t || sku(l.id))} · ${(meta[l.id] || {}).sku ? esc(meta[l.id].sku) + " · " : ""}${sku(l.id)} (system: ${(meta[l.id] || {}).qty == null ? 1 : meta[l.id].qty})</span><input data-cnt="${l.id}" type="number" min="0" max="100000" placeholder="Not counted"></label>`).join("")}<div class="cta"><button class="btn p">Save count</button></div></form>`
+        count: () => `<form class="card" id="sccount"><h3>Stock count</h3><p class="sub">Enter what you counted. Differences are recorded in the history.</p>${items.filter(l => l.status !== "sold").map(l => `<label class="f"><span>${esc((l.data || {}).t || sku(l.id))} · ${(meta[l.id] || {}).sku ? esc(meta[l.id].sku) + " · " : ""}${sku(l.id)} (system: ${(meta[l.id] || {}).qty == null ? 1 : meta[l.id].qty})</span><input data-cnt="${l.id}" type="number" min="0" max="100000" placeholder="Not counted"></label>`).join("")}<div class="cta"><button class="btn p">Save count</button></div></form>`
           + (counted.length ? panel("Differences found", counted.map(x => `<div class="scrow"><div class="scinfo"><b>${sku(x.listing_id)}</b><span class="sub">Expected ${x.expected}, counted ${x.counted}</span></div></div>`).join("")) : ""),
         stock: () => stats([["Items", items.length], ["Live", items.filter(l => l.status === "live").length], ["In warehouse", stock.filter(s => s.status !== "shipped" && s.status !== "returned").length], ["Unsold value", rs(items.filter(l => l.status !== "sold").reduce((a, l) => a + l.price, 0))]])
           + `<section class="card"><div class="scbar"><input id="i_q" type="search" placeholder="Search, or scan a label" value="${esc(find)}"><select id="i_f">${["all", "live", "pending", "rejected", "hidden", "sold", "warehouse"].map(f => `<option${f === filter ? " selected" : ""}>${f}</option>`).join("")}</select></div>
@@ -119,7 +122,7 @@
         tab: "stock",
         async load() {
           const [a, p, s] = await Promise.all([
-            admin ? sb.rpc("admin_inventory") : sb.from("listings").select("id,shop,price,status,data,updated_at").eq("owner", uid).order("id", { ascending: false }).limit(500),
+            admin ? sb.rpc("admin_inventory") : sb.from("listings").select("id,shop,price,status,data,created_at,updated_at").eq("owner", uid).order("id", { ascending: false }).limit(500),
             sb.from("warehouse_locations").select("id,code,name,city,active").order("code"),
             sb.from("warehouse_items").select("id,listing_id,title,location_id,shelf,status").order("updated_at", { ascending: false }).limit(1000),
             loadQR(),
@@ -127,6 +130,8 @@
           items = must(a); places = must(p); stock = must(s);
           const [mm, mv] = await Promise.all([sb.from("inventory_meta").select("listing_id,sku,barcode,ownership,cost,qty,reserved,received_at").limit(2000), sb.from("inventory_movements").select("listing_id,kind,qty_delta,note,created_at").order("id", { ascending: false }).limit(200)]);
           meta = {}; (mm.data || []).forEach(x => (meta[x.listing_id] = x)); moves = mv.data || [];
+          const wh = await sb.from("warehouse_history").select("listing_id,from_location,to_location,from_shelf,to_shelf,from_status,to_status,changed_at").order("id", { ascending: false }).limit(200);
+          trail = wh.data || [];
         },
         draw() {
           const tabs = [["stock", "Stock"], ["moves", "History"], ["age", "Ageing"], ["count", "Stock count"], ...(admin ? [["receive", "Receive and move"], ["places", "Locations"]] : []), ["qr", "QR generator"]];
@@ -141,7 +146,7 @@
           if (kind === "cancel") { self.tab = "stock"; return self.draw(); }
           if (kind === "ctl") { ctl = +id; self.tab = "ctl"; self.draw(); return root.scrollIntoView(); }
           if (kind === "ctlcancel") { self.tab = "stock"; return self.draw(); }
-          if (kind === "agecsv") return csv("inventory-ageing.csv", [["Code", "SKU", "Title", "Days", "Price PKR"], ...items.filter(l => l.status !== "sold").map(l => [sku(l.id), (meta[l.id] || {}).sku || "", (l.data || {}).t, Math.floor((Date.now() - new Date((meta[l.id] || {}).received_at || l.updated_at)) / 864e5), l.price])]);
+          if (kind === "agecsv") return csv("inventory-ageing.csv", [["Code", "SKU", "Title", "Days", "Price PKR"], ...items.filter(l => l.status !== "sold").map(l => [sku(l.id), (meta[l.id] || {}).sku || "", (l.data || {}).t, Math.floor((Date.now() - since(l)) / 864e5), l.price])]);
           if (kind === "label") return print(`<div class="lblgrid">${label(items.find(l => l.id === +id))}</div>`, "A4");
           if (kind === "labels") return pick.size ? print(`<div class="lblgrid">${items.filter(l => pick.has(l.id)).map(label).join("")}</div>`, "A4") : say("Tick the items first.");
           if (kind === "all") { shown().forEach(l => pick.add(l.id)); return self.draw(); }
