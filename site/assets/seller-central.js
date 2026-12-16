@@ -49,7 +49,7 @@
     }
     const [listings, lines, ledger, payouts, places, stock] = await Promise.all([
       sb.from("listings").select("id,price,status,review_note,data,updated_at").eq("owner", uid).order("id", { ascending: false }).limit(200),
-      sb.from("order_lines").select("id,title,price,fee_pct,status,released").eq("seller", uid).order("id", { ascending: false }).limit(100),
+      sb.from("order_lines").select("id,listing_id,title,price,fee_pct,status,released").eq("seller", uid).order("id", { ascending: false }).limit(1000),
       sb.from("wallet_ledger").select("amount").eq("user_id", uid),
       sb.from("payout_requests").select("id,amount,status,created_at").eq("user_id", uid).order("id", { ascending: false }).limit(20),
       sb.from("warehouse_locations").select("id,code,name,city,active").order("code"),
@@ -66,7 +66,28 @@
 
   const LABEL = { live: "Live", pending: "Awaiting approval", rejected: "Needs changes", hidden: "Paused", sold: "Sold" };
 
+  const fee = l => Math.round(l.price * l.fee_pct / 100);
+  const net = l => l.price - fee(l);
+  const good = l => l.status !== "cancelled" && l.status !== "returned";
+  const total = (list, f) => list.reduce((a, x) => a + f(x), 0);
+  const kv = rows => rows.map(r => `<div class="kv"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
+  let OF = "all";
+
   const views = {
+    reports() {
+      const sold = D.lines.filter(good), paid = sold.filter(l => l.released), back = D.lines.length - sold.length;
+      const count = s => D.listings.filter(l => l.status === s).length;
+      const cats = {};
+      D.listings.filter(l => l.status === "sold").forEach(l => { const k = (l.data && l.data.k) || "Other"; cats[k] = (cats[k] || 0) + 1; });
+      const top = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+      const through = count("sold") + count("live") ? Math.round(100 * count("sold") / (count("sold") + count("live"))) : 0;
+      return `<div class="pgrid">${[["Items sold", sold.length], ["Sales", rs(total(sold, l => l.price))], ["Commission", rs(total(sold, fee))], ["Your earnings", rs(total(sold, net))]]
+        .map(x => `<section class="card"><p class="sub">${x[0]}</p><h3 class="scnum">${x[1]}</h3></section>`).join("")}</div>`
+        + panel("Money", kv([["Added to your balance", rs(total(paid, net))], ["Still on the way", rs(total(sold.filter(l => !l.released), net))], ["Average sale price", rs(sold.length ? total(sold, l => l.price) / sold.length : 0)]]))
+        + panel("Listings", kv([["Live now", count("live")], ["Sold", count("sold")], ["Sold out of live and sold", through + "%"], ["Cancelled or returned orders", back]]))
+        + panel("What sells", top.length ? kv(top.map(t => [esc(t[0]), t[1]])) : empty("Nothing sold yet."))
+        + `<p class="sub">Covers your latest 200 listings and 1,000 order lines.</p><div class="cta"><button class="btn sm" data-a="salescsv">Export sales CSV</button></div>`;
+    },
     home() {
       const c = s => D.listings.filter(l => l.status === s).length;
       const ship = D.lines.filter(l => l.status === "packing").length;
@@ -106,7 +127,9 @@
         <button class="btn p">Import</button><p class="sub" id="m_err" role="alert" style="white-space:pre-line;color:#C73A1F"></p></form>`;
     },
     orders() {
-      return panel("Orders", (D.lines.length ? D.lines.map(l => `<div class="kv"><span>${esc(l.title || "Item " + l.id)}<br><span class="sub">${l.status}${l.released ? " · paid to balance" : ""}</span></span><b>${rs(l.price)}</b></div>${l.status === "packing" ? `<button class="btn sm p" data-a="ship:${l.id}">Mark shipped</button>` : ""}`).join("") : empty("No orders yet."))
+      const rows = D.lines.filter(l => OF === "all" || l.status === OF);
+      const bar = D.lines.length ? `<div class="sctabs">${["all", "packing", "shipped", "delivered", "returned", "cancelled"].map(s => `<button class="btn sm${s === OF ? " p" : ""}" data-a="of:${s}">${s === "all" ? "All" : s === "packing" ? "To pack" : s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</div>` : "";
+      return panel(`Orders (${rows.length})`, bar + (rows.length ? rows.map(l => `<div class="kv"><span>${esc(l.title || "Item " + l.id)}<br><span class="sub">${l.status}${l.released ? " · paid to balance" : ""}${good(l) ? ` · commission ${rs(fee(l))} · you get ${rs(net(l))}` : ""}</span></span><b>${rs(l.price)}</b></div>${l.status === "packing" ? `<button class="btn sm p" data-a="ship:${l.id}">Mark shipped</button>` : ""}`).join("") : empty(D.lines.length ? "Nothing in this group." : "No orders yet."))
         + `<div class="cta"><a class="btn" href="cloud-orders.html">Returns and messages</a></div>`);
     },
     money() {
@@ -135,7 +158,7 @@
   const fromHash = () => { const h = location.hash.slice(1); if (views[h] && (prof.is_admin || (h !== "approvals" && h !== "sellers"))) { tab = h; return true; } return false; };
   function draw() {
     if (!draw.init) { draw.init = 1; fromHash(); addEventListener("hashchange", () => { if (fromHash()) draw(); }); }
-    const tabs = [["home", "Dashboard"], ["listings", "Listings"], ["add", "Add"], ["orders", "Orders"], ["money", "Payouts"]];
+    const tabs = [["home", "Dashboard"], ["listings", "Listings"], ["add", "Add"], ["orders", "Orders"], ["money", "Payouts"], ["reports", "Reports"]];
     if (prof.is_admin) {
       const n = D.q.listings.length + D.q.applications.length + D.q.kyc.length + D.q.payouts.length;
       tabs.push(["approvals", `Approvals${n ? " (" + n + ")" : ""}`], ["sellers", "Sellers"]);
@@ -287,6 +310,13 @@
       await run(sb.rpc("ship_line", { lid: +id, ...more }));
     }
     else if (kind === "template") return template();
+    else if (kind === "of") { OF = id; return draw(); }
+    else if (kind === "salescsv") {
+      // text a user typed must never run as a spreadsheet formula
+      const cell = v => { let s = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(s) && isNaN(+s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+      const lines = [["Order line", "Listing", "Title", "Status", "Price PKR", "Commission PKR", "You get PKR", "Paid to balance"]].concat(D.lines.map(l => [l.id, l.listing_id, l.title, l.status, l.price, good(l) ? fee(l) : 0, good(l) ? net(l) : 0, l.released ? "yes" : "no"]));
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.map(r => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" })); a.download = "my-sales.csv"; document.body.appendChild(a); a.click(); a.remove(); return;
+    }
     else if (kind === "kycok") await run(sb.rpc("admin_kyc_decide", { target: id, approve: true }));
     else if (kind === "kycno") { const w = ask("Reason for rejecting this identity check?"); if (!w) return; await run(sb.rpc("admin_kyc_decide", { target: id, approve: false, why: w })); }
     else if (kind === "paid") { const w = ask("Send the money first. Then enter the bank or wallet transaction reference:"); if (!w) return; await run(sb.rpc("payout_done", { pid: +id, gateway: w })); }
