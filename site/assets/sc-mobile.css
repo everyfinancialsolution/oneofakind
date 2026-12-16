@@ -1,0 +1,19 @@
+/* Seller Central on phones / installed PWA: bottom tab bar, scrollable top menu, readable buttons */
+div.cta,.scwrap div.cta{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.scbar{display:none}
+@media(max-width:760px){
+ .sctabs{display:none!important}
+ .scbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:#16130F;border-top:1px solid rgba(232,194,122,.35);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .scbar button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;background:none;border:0;color:rgba(245,241,232,.7);font:600 11px/1.1 inherit;font-family:inherit;cursor:pointer;border-radius:10px}
+ .scbar button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .scbar button.on{color:#E8C27A}
+ .scbar button[data-tab=add]{color:#16130F;background:#E8C27A;margin:-14px 6px 0;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+ body.sc{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .sc-section:has(.sc-actions-grid){display:none}
+ .schd nav{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);scroll-snap-type:x proximity}
+ .schd nav a{scroll-snap-align:start;min-height:44px;display:inline-flex;align-items:center}
+ .sc-hero{padding:20px 16px}.sc-hero-visual{display:none}
+}
+
+.scwrap input[type=file]{background:#1f1b15!important;color:#F5F1E8!important;border:1px dashed rgba(232,194,122,.45)!important;border-radius:12px;padding:12px!important;width:100%;box-sizing:border-box}
+.scwrap input[type=file]::file-selector-button{background:#E8C27A;color:#16130F;border:0;border-radius:999px;padding:8px 14px;font-weight:700;margin-right:10px}

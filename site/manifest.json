@@ -1,0 +1,26 @@
+{
+ "id": "/",
+ "name": "ONE OF A KIND",
+ "short_name": "ONE OF A KIND",
+ "description": "Secondhand fashion, one of each. A marketplace for pre-loved fashion, honestly graded, with Buyer Protection.",
+ "lang": "en",
+ "dir": "ltr",
+ "start_url": "/index.html?source=pwa",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#F5F1E8",
+ "theme_color": "#16130F",
+ "categories": ["shopping", "lifestyle"],
+ "icons": [
+  {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ],
+ "shortcuts": [
+  {"name": "Sell something", "short_name": "Sell", "url": "/sell.html", "icons": [{"src": "assets/icon-192.png", "sizes": "192x192"}]},
+  {"name": "Saved pieces", "short_name": "Saved", "url": "/saved.html", "icons": [{"src": "assets/icon-192.png", "sizes": "192x192"}]},
+  {"name": "My orders", "short_name": "Orders", "url": "/orders.html", "icons": [{"src": "assets/icon-192.png", "sizes": "192x192"}]},
+  {"name": "Flagship Store", "short_name": "Flagship", "url": "/flagship-store.html", "icons": [{"src": "assets/icon-192.png", "sizes": "192x192"}]}
+ ]
+}

@@ -1,0 +1,25 @@
+/* Staff console shell: Admin, CRM and Cloud orders.
+   Same cream theme as the shop, but without the shop banner, category menu,
+   footer or shopper dock. A slim dark top bar says where you are. */
+body.staff .ann,body.staff header .strip,body.staff header .sw,body.staff header #cats,body.staff header .mega,
+body.staff header #savedBtn,body.staff header #bagBtn,body.staff header #sellBtn,
+body.staff footer,body.staff .dock,body.staff .drawer,body.staff .hlpw{display:none!important}
+body.staff header{position:sticky;top:0;background:#16130F;border-bottom:3px solid #C73A1F}
+body.staff header .bar{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0}
+body.staff header .logo{color:#F5F1E8}
+body.staff header .logo small,body.staff header .logo .tag{color:#C9BFA8}
+body.staff header .bar::after{content:attr(data-staff);margin-left:auto;font:700 12px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#E8C27A}
+body.staff{background:#F5F1E8;min-height:100vh}
+body.staff .pmain{max-width:1180px;margin:0 auto;padding:20px 14px 48px}
+body.staff dialog#vw{position:static;display:block;width:100%;max-width:none;margin:0;border:1px solid #E4DDCE;border-radius:16px;background:#fff;box-shadow:0 4px 18px rgba(22,19,15,.06)}
+@media(max-width:760px){body.staff .pmain{padding:12px 10px 36px}body.staff header .bar{min-height:50px}}
+body.staff header,body.staff header .w,body.staff header .bar{background:#16130F!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+body.staff header{border-bottom:3px solid #C73A1F!important}
+body.staff header::after,body.staff header::before{display:none!important}
+body.staff header .bar{justify-content:space-between!important}
+body.staff header .logo{order:0;margin:0!important}
+body.staff header .bar::after{order:2;margin-left:0}
+body.staff main.pmain{width:100%!important;max-width:1180px!important;margin:0 auto!important}
+body.staff dialog#vw{width:100%!important;max-width:none!important;min-width:0!important;margin:0 auto!important;inset:auto!important;float:none!important}
+body.staff dialog#vw>#vwc{max-width:none}
+@media(max-width:760px){body.staff .pgrid{grid-template-columns:1fr 1fr}body.staff .pgrid .card{padding:12px 14px}}

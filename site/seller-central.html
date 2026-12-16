@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seller Central | ONE OF A KIND</title>
+<meta name="description" content="Manage your seller account, list items, track orders, and grow your business on ONE OF A KIND marketplace.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16130F">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="preload" href="assets/fonts/font-0.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/font-1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/seller-central.css">
+<link rel="stylesheet" href="assets/pwa-mobile.css">
+<link rel="stylesheet" href="assets/sc-mobile.css">
+<link rel="stylesheet" href="assets/sc-light.css">
+<script src="assets/pwa-mobile.js" defer></script>
+<link rel="manifest" href="manifest-seller.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-seller-192.png">
+<meta name="apple-mobile-web-app-title" content="Seller Central">
+<script src="assets/pwa-install.js" defer></script>
+</head>
+<body class="sc" data-page="central">
+
+<!-- Header -->
+<div class="schd">
+<div>
+<div class="schd-top">
+<a class="schd-brand" href="seller-central.html">
+<svg class="schd-logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#C73A1F"/><circle cx="20" cy="20" r="11.5" fill="none" stroke="#fff" stroke-width="2.6"/><polygon points="22,13 22,27 18.6,27 18.6,17.4 16,18.7 16,15.6 19.4,13" fill="#fff"/></svg>
+<div><b>ONE OF A KIND</b><small>Seller Central</small></div>
+</a>
+<div class="schd-actions">
+<a class="schd-shop" href="index.html">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg>
+Back to Shop
+</a>
+</div>
+</div>
+<nav aria-label="Seller Central"><a href="seller-central.html" aria-current="page">Dashboard</a><a href="inventory.html">Inventory</a><a href="shipping-labels.html">Shipping labels</a><a href="marketing.html">Promote</a><a href="finance.html">Finance</a><a href="accounts.html">Accounts</a><a href="courier.html">Courier &amp; tracking</a></nav>
+</div>
+</div>
+
+<main class="scwrap">
+
+<!-- Welcome Hero -->
+<section class="sc-hero">
+<div class="sc-hero-content">
+<h1>Welcome to Seller Central</h1>
+<p>Your professional dashboard to manage listings, track sales, and grow your business on ONE OF A KIND marketplace.</p>
+</div>
+<div class="sc-hero-visual">
+<svg viewBox="0 0 120 120" aria-hidden="true">
+<circle cx="60" cy="60" r="50" fill="none" stroke="var(--gold)" stroke-width="2" opacity="0.3"/>
+<circle cx="60" cy="60" r="35" fill="none" stroke="var(--gold)" stroke-width="1.5" opacity="0.5"/>
+<path d="M60 25 L75 55 L60 50 L45 55 Z" fill="var(--gold)" opacity="0.8"/>
+<circle cx="60" cy="70" r="12" fill="var(--gold)" opacity="0.6"/>
+</svg>
+</div>
+</section>
+
+<!-- Live dashboard: assets/seller-central.js signs the seller in (Supabase) and renders here -->
+<section class="sc-section" aria-label="Your dashboard">
+<div id="sc"><p class="sub">Loading your dashboard…</p></div>
+</section>
+
+<!-- Quick Actions -->
+<div class="sc-section">
+<h2 class="sc-section-title">Quick Actions</h2>
+<div class="sc-actions-grid">
+<a href="#add" class="sc-action-card sc-action-primary">
+<div class="sc-action-icon">
+<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</div>
+<div class="sc-action-content">
+<h3>List New Item</h3>
+<p>Add a new piece to your collection</p>
+</div>
+</a>
+<a href="#listings" class="sc-action-card">
+<div class="sc-action-icon">
+<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+</div>
+<div class="sc-action-content">
+<h3>My Listings</h3>
+<p>View and manage your items</p>
+</div>
+</a>
+<a href="#orders" class="sc-action-card">
+<div class="sc-action-icon">
+<svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+</div>
+<div class="sc-action-content">
+<h3>Orders</h3>
+<p>Orders to pack and ship</p>
+</div>
+</a>
+<a href="finance.html" class="sc-action-card">
+<div class="sc-action-icon">
+<svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+</div>
+<div class="sc-action-content">
+<h3>Finance</h3>
+<p>Balance, payouts and statements</p>
+</div>
+</a>
+<a href="marketing.html" class="sc-action-card">
+<div class="sc-action-icon">
+<svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+</div>
+<div class="sc-action-content">
+<h3>Promote</h3>
+<p>Offers, featured spots and reach</p>
+</div>
+</a>
+<a href="inventory.html" class="sc-action-card">
+<div class="sc-action-icon">
+<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+</div>
+<div class="sc-action-content">
+<h3>Inventory</h3>
+<p>Stock, QR labels and CSV export</p>
+</div>
+</a>
+</div>
+</div>
+
+<!-- Resources Section -->
+<section class="sc-resources">
+<h2 class="sc-section-title">Seller Resources</h2>
+<div class="sc-resources-grid">
+<a href="seller-handbook.html" class="sc-resource-card">
+<div class="sc-resource-icon">
+<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+</div>
+<h3>Seller Handbook</h3>
+<p>Everything you need to know about selling on ONE OF A KIND</p>
+</a>
+<a href="fees.html" class="sc-resource-card">
+<div class="sc-resource-icon">
+<svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+</div>
+<h3>Fees & Payouts</h3>
+<p>Understand commission rates and payment schedule</p>
+</a>
+<a href="shipping.html" class="sc-resource-card">
+<div class="sc-resource-icon">
+<svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+</div>
+<h3>Shipping Guide</h3>
+<p>How to pack, ship, and track your orders</p>
+</a>
+<a href="grade-guide.html" class="sc-resource-card">
+<div class="sc-resource-icon">
+<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+</div>
+<h3>Grading Standards</h3>
+<p>How we grade item condition from Poor to Cream Quality</p>
+</a>
+</div>
+</section>
+
+<!-- Help Section -->
+<section class="sc-help">
+<div class="sc-help-content">
+<h2>Need Help?</h2>
+<p>Our seller support team is here to help you succeed</p>
+</div>
+<div class="sc-help-actions">
+<a href="https://wa.me/447708213434?text=Hi%20ONE%20OF%20A%20KIND%2C%20I%20need%20seller%20support%20with%3A%20" class="btn-gold" target="_blank" rel="noopener">
+<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+Chat on WhatsApp
+</a>
+<a href="mailto:seller@oneofakindretro.com" class="btn-outline">
+<svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+Email Support
+</a>
+</div>
+</section>
+
+</main>
+
+<!-- Footer -->
+<div class="scft">
+<div>
+<div>
+<b>Sell</b>
+<a href="how-to-sell.html">How to sell</a>
+<a href="seller-handbook.html">Seller handbook</a>
+<a href="fees.html">Fees and payouts</a>
+<a href="seller-terms.html">Seller terms</a>
+</div>
+<div>
+<b>Help</b>
+<a href="help-center.html">Help center</a>
+<a href="shipping.html">Shipping</a>
+<a href="returns.html">Returns and protection</a>
+<a href="prohibited-items.html">Prohibited items</a>
+</div>
+<div>
+<b>Email us</b>
+<a href="mailto:seller@oneofakindretro.com">Seller support</a>
+<a href="mailto:accounts@oneofakindretro.com">Accounts team</a>
+</div>
+</div>
+<div class="scft-legal">
+<p>© 2026 ONE OF A KIND RETRO LLC · Registered in Illinois, USA</p>
+</div>
+</div>
+
+<div id="scmsg" role="status" hidden></div>
+
+<script src="assets/backend-config.js"></script>
+<script src="assets/sc-listing.js"></script><script src="assets/seller-central.js"></script><script src="assets/sc-cover.js"></script>
+</body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track your parcel | ONE OF A KIND × World Wings Fly Trading</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#16130F;--gold:#E8C27A;--t:#F4EFE6;--m:#a39a8a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font:16px/1.5 system-ui,sans-serif;color:var(--t);background:radial-gradient(1200px 600px at 20% -10%,#2a2218,var(--bg))}
+main{max-width:560px;margin:0 auto;padding:28px 18px 60px}
+.brand{text-align:center;letter-spacing:.35em;font-weight:300;font-size:20px}.sub{text-align:center;color:var(--gold);letter-spacing:.3em;font-size:10px;margin-bottom:24px}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:18px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);margin-bottom:16px}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:var(--t);font-size:16px;letter-spacing:.08em;text-transform:uppercase}
+button,.btn{display:inline-block;margin-top:10px;padding:12px 18px;border-radius:12px;border:0;background:var(--gold);color:#16130F;font-weight:600;text-decoration:none;cursor:pointer}
+.st{font-size:22px;font-weight:300;margin:0 0 4px}.mute{color:var(--m);font-size:13px}
+ol{list-style:none;margin:14px 0 0;padding:0 0 0 16px;border-left:1px solid rgba(232,194,122,.5)}
+li{position:relative;margin:0 0 16px;padding-left:14px}li:before{content:"";position:absolute;left:-22px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--gold)}
+li.old:before{background:#6b6253}
+#qr{background:#fff;padding:10px;border-radius:12px;display:inline-block;margin-top:10px}#qr svg,#qr img{display:block;width:160px;height:160px}
+footer{text-align:center;color:var(--m);font-size:11px;margin-top:24px}
+</style><link rel="stylesheet" href="assets/pwa-mobile.css">
+<script src="assets/pwa-mobile.js" defer></script>
+</head><body><main>
+<div class="brand">ONE OF A KIND</div>
+<div class="sub">PARCEL TRACKING · LOGISTICS PARTNER: WORLD WINGS FLY TRADING</div>
+<div class="glass">
+  <label class="mute" for="c">Tracking code (looks like WWF-XXXXXXXXXX) or scan the QR on your parcel</label>
+  <input id="c" placeholder="WWF-XXXXXXXXXX" autocomplete="off" maxlength="14">
+  <button id="go">Track</button>
+</div>
+<div id="out"></div>
+<footer>World Wings Fly Trading is the official logistics partner of ONE OF A KIND RETRO LLC. Delivery is handled with domestic courier partners; their own tracking link is shown when available.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+var SB='https://hrhscamynscrkyfqalhd.supabase.co',KEY='sb_publishable_tKxisgo5edQH2XMMHwY-5Q_Qahq76O8';
+var LABEL={label_created:'Parcel registered',picked_up:'Picked up',in_transit:'In transit',arrived_hub:'Arrived at hub',out_for_delivery:'Out for delivery',delivered:'Delivered',delivery_failed:'Delivery attempt failed',returned:'Returned to sender'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function qr(text){var q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+async function track(code){
+  var out=document.getElementById('out');code=(code||'').trim().toUpperCase();
+  if(!/^WWF-[A-Z0-9]{10}$/.test(code)){out.innerHTML='<div class="glass">Please enter a valid code, like WWF-ABCDE12345.</div>';return}
+  out.innerHTML='<div class="glass mute">Looking up…</div>';
+  try{
+    var r=await fetch(SB+'/rest/v1/rpc/wwf_track',{method:'POST',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify({p_code:code})});
+    var d=await r.json();
+    if(!r.ok||!d){out.innerHTML='<div class="glass">We could not find that code. Check it and try again.</div>';return}
+    var url=location.origin+location.pathname+'?c='+d.code;
+    var ev=(d.events||[]).map(function(e,i){return '<li class="'+(i?'old':'')+'"><b>'+esc(LABEL[e.status]||e.status)+'</b><div class="mute">'+new Date(e.at).toLocaleString()+(e.place?' · '+esc(e.place):'')+'</div>'+(e.note?'<div>'+esc(e.note)+'</div>':'')+'</li>'}).join('');
+    out.innerHTML='<div class="glass"><p class="st">'+esc(LABEL[d.status]||d.status)+'</p><div class="mute">'+esc(d.item||'Your order')+' · '+esc(d.from_city||'—')+' → '+esc(d.to_city||'—')+'</div>'
+     +(d.partner?'<p class="mute">Delivery partner: <b>'+esc(d.partner)+'</b>'+(d.partner_tracking?' · '+esc(d.partner_tracking):'')+'</p>':'')
+     +(d.partner_url&&/^https:\/\//.test(d.partner_url)?'<a class="btn" href="'+esc(d.partner_url)+'" rel="noopener" target="_blank">Open courier tracking</a>':'')
+     +'<ol>'+ev+'</ol></div><div class="glass" style="text-align:center"><div class="mute">Share or print this QR code for '+esc(d.code)+'</div><div id="qr">'+qr(url)+'</div></div>';
+    history.replaceState(null,'','?c='+d.code);
+  }catch(e){out.innerHTML='<div class="glass">Something went wrong. Please try again.</div>'}
+}
+document.getElementById('go').onclick=function(){track(document.getElementById('c').value)};
+document.getElementById('c').onkeydown=function(e){if(e.key==='Enter')track(this.value)};
+var q=new URLSearchParams(location.search).get('c');if(q){document.getElementById('c').value=q;track(q)}
+</script></body></html>

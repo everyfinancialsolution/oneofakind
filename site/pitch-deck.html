@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Pitch deck | ONE OF A KIND</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Bricolage Grotesque';font-weight:200 800;font-display:swap;src:url(assets/fonts/font-0.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:100 1000;font-display:swap;src:url(assets/fonts/font-1.woff2) format('woff2')}
+:root{--ink:#16130F;--paper:#F5F1E8;--tom:#C73A1F;--butter:#F4D35E;--forest:#2F5D46;--mute:#6B6458;--line:#E2DCCD;--fd:'Bricolage Grotesque','DM Sans',system-ui,sans-serif;--fb:'DM Sans',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0d0b09;color:var(--ink);font:16px/1.5 var(--fb)}
+.deck{height:100vh;height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory}
+.s{min-height:100vh;min-height:100dvh;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.c{width:min(1120px,100%);aspect-ratio:16/9;background:var(--paper);border-radius:24px;padding:clamp(24px,4.5vw,64px);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.c.dark{background:var(--ink);color:var(--paper)}
+.c.red{background:var(--tom);color:#fff}
+.k{font:700 12px/1 var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--tom);margin-bottom:14px}
+.dark .k{color:var(--butter)}.red .k{color:var(--butter)}
+h1,h2{font-family:var(--fd);letter-spacing:-.03em;margin:0;line-height:1.02}
+h1{font-size:clamp(40px,7vw,88px);font-weight:800}
+h2{font-size:clamp(28px,4.2vw,52px);font-weight:800;margin-bottom:clamp(16px,2.5vw,28px)}
+p.lead{font-size:clamp(16px,1.8vw,22px);max-width:46ch;margin:16px 0 0}
+.mute{color:var(--mute)}.dark .mute{color:rgba(245,241,232,.7)}
+.g{display:grid;gap:clamp(12px,1.6vw,20px);flex:1;align-content:start}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,1.8vw,22px)}
+.dark .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+.card b{display:block;font:800 clamp(16px,1.7vw,21px)/1.2 var(--fd);margin-bottom:6px}
+.card span{font-size:clamp(13px,1.3vw,15px)}
+.big{font:800 clamp(28px,3.6vw,46px)/1 var(--fd);display:block;margin-bottom:6px}
+.tag{display:inline-block;background:var(--butter);color:var(--ink);font:700 11px/1 var(--fb);padding:6px 10px;border-radius:99px;letter-spacing:.06em;text-transform:uppercase}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.flow i{font-style:normal;background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:700;font-size:clamp(12px,1.25vw,15px)}
+.dark .flow i{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15)}
+.flow em{font-style:normal;color:var(--tom);font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:clamp(13px,1.35vw,16px)}
+td,th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font:800 12px/1 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ph{background:repeating-linear-gradient(45deg,#fff7d6,#fff7d6 8px,#fff 8px,#fff 16px);border:1.5px dashed #c9a92e}
+.dark .ph{background:rgba(244,211,94,.08);border-color:var(--butter)}
+.foot{position:absolute;left:clamp(24px,4.5vw,64px);right:clamp(24px,4.5vw,64px);bottom:18px;display:flex;justify-content:space-between;font-size:12px;opacity:.55}
+.logo{font:800 clamp(16px,1.6vw,20px)/1 var(--fd);letter-spacing:-.02em}
+.nav{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;z-index:5}
+.nav button{width:44px;height:44px;border-radius:99px;border:0;background:var(--paper);font:800 18px var(--fd);cursor:pointer}
+.note{font-size:12px;margin-top:auto;padding-top:12px}
+@media(max-width:760px){.c{aspect-ratio:auto;min-height:80vh}.g3,.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+@media print{@page{size:1280px 720px;margin:0}html,body{background:#fff}.deck{height:auto;overflow:visible}.s{min-height:0;padding:0;page-break-after:always;break-after:page}.c{width:1280px;height:720px;aspect-ratio:auto;border-radius:0}.nav{display:none}}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 Cover -->
+<section class="s"><div class="c dark">
+ <div class="k">Investor and partner deck · 2026</div>
+ <h1>ONE OF A KIND</h1>
+ <p class="lead">The second-hand marketplace where every piece is the only one. Independent sellers and our own Flagship Store, under one roof.</p>
+ <div style="margin-top:auto" class="flow"><i>Pakistan first</i><i>UK · USA · UAE · Saudi Arabia · Canada</i><i>Paid your way, protected</i></div>
+ <div class="foot"><span class="logo">ONEOFAKIND</span><span>ONE OF A KIND RETRO LLC · Illinois, USA</span></div>
+</div></section>
+
+<!-- 2 Problem -->
+<section class="s"><div class="c">
+ <div class="k">The problem</div>
+ <h2>Buying second-hand online in Pakistan is a gamble.</h2>
+ <div class="g g3">
+  <div class="card"><b>No trust</b><span>Facebook groups and Instagram pages. Photos that hide flaws. No one to call when it goes wrong.</span></div>
+  <div class="card"><b>Risky payments</b><span>Unlimited cash on delivery with no rules: sellers carry the cost of refused parcels, and buyers have no protection.</span></div>
+  <div class="card"><b>No standard</b><span>"Good condition" means something different to every seller. Sizes are guesses.</span></div>
+ </div>
+</div></section>
+
+<!-- 3 Solution -->
+<section class="s"><div class="c">
+ <div class="k">The solution</div>
+ <h2>One marketplace. Honest grades. Pay your way. Protected.</h2>
+ <div class="g g4">
+  <div class="card"><span class="tag">1 of 1</span><b style="margin-top:10px">One of each</b><span>Every listing is a single piece with real photos and measurements.</span></div>
+  <div class="card"><span class="tag">Graded</span><b style="margin-top:10px">Honest grades</b><span>Excellent, Great, Good or Fair. Flaws written out.</span></div>
+  <div class="card"><span class="tag">Your way</span><b style="margin-top:10px">Pay safely</b><span>JazzCash, Easypaisa, card, any Pakistani bank, or cash on delivery.</span></div>
+  <div class="card"><span class="tag">3 days</span><b style="margin-top:10px">Buyer Protection</b><span>Not as described? Money back. Sellers paid on day 3.</span></div>
+ </div>
+</div></section>
+
+<!-- 4 Two engines -->
+<section class="s"><div class="c dark">
+ <div class="k">How we're built</div>
+ <h2>Two engines, one brand.</h2>
+ <div class="g g2">
+  <div class="card"><b>The marketplace</b><span>Independent sellers list under their own shop name. They photograph, price and ship. We take 8%.<br><br>Or they send us the bag and we do everything: managed resale at 15%.</span></div>
+  <div class="card"><b>The Flagship Store</b><span>Our own stock, sourced, sorted and graded at our Lahore hub. Inspected before it ships, with the green "Checked" badge.<br><br>Full margin, and the only part of the site sold abroad in local currency.</span></div>
+ </div>
+ <p class="mute note">Marketplace brings variety at no stock cost. Flagship sets the quality bar and earns the margin.</p>
+</div></section>
+
+<!-- 5 How it works -->
+<section class="s"><div class="c">
+ <div class="k">How it works</div>
+ <h2>From wardrobe to doorstep.</h2>
+ <div style="display:grid;gap:22px">
+  <div><b class="mute" style="font-size:13px;letter-spacing:.08em;text-transform:uppercase">Buyer</b>
+   <div class="flow"><i>Browse</i><em>→</em><i>Add to bag (held 15 min)</i><em>→</em><i>Pay online or on delivery</i><em>→</em><i>Ships in 2 days</i><em>→</em><i>3-day protection</i></div></div>
+  <div><b class="mute" style="font-size:13px;letter-spacing:.08em;text-transform:uppercase">Seller</b>
+   <div class="flow"><i>Join with a code</i><em>→</em><i>ID check</i><em>→</em><i>List</i><em>→</em><i>Ship</i><em>→</em><i>Paid on day 3</i><em>→</em><i>Cash out</i></div></div>
+  <div><b class="mute" style="font-size:13px;letter-spacing:.08em;text-transform:uppercase">Flagship</b>
+   <div class="flow"><i>Source</i><em>→</em><i>Grade</i><em>→</em><i>Photograph</i><em>→</em><i>Price per market</i><em>→</em><i>Barcode, seal, waybill</i><em>→</em><i>Ship</i></div></div>
+ </div>
+</div></section>
+
+<!-- 6 Product -->
+<section class="s"><div class="c">
+ <div class="k">The product, built and working</div>
+ <h2>A full marketplace, live today.</h2>
+ <div class="g g3">
+  <div class="card"><b>Shop</b><span>70+ category pages, brands, filters by size and grade, fit-to-me sizing.</span></div>
+  <div class="card"><b>Weekly drops</b><span>New pieces every Friday at 8 PM, with a countdown and early access.</span></div>
+  <div class="card"><b>Live shopping</b><span>YouTube live shows with the pieces beside the stream. Buy while you watch.</span></div>
+  <div class="card"><b>Auctions</b><span>Anonymous bidders, minimum steps, anti-sniping, ID check for high offers.</span></div>
+  <div class="card"><b>Seller tools</b><span>Listings, wallet, payouts, managed resale, buyouts, consignor statements.</span></div>
+  <div class="card"><b>Installable app</b><span>Works on any phone, installs to the home screen, has an offline page.</span></div>
+ </div>
+</div></section>
+
+<!-- 7 Business model -->
+<section class="s"><div class="c">
+ <div class="k">Business model</div>
+ <h2>We earn on every sale, never before it.</h2>
+ <table>
+  <tr><th>Revenue line</th><th>Rate</th><th>Who pays</th></tr>
+  <tr><td>Marketplace fee (self-listed)</td><td><b>8%</b> of item price</td><td>Seller (keeps 92%)</td></tr>
+  <tr><td>Managed resale commission</td><td><b>15%</b> of item price</td><td>Client (keeps 85%)</td></tr>
+  <tr><td>Buyer Protection</td><td><b>5%</b> of item price</td><td>Buyer</td></tr>
+  <tr><td>Flagship Store</td><td><b>Full margin</b></td><td>Buyer</td></tr>
+  <tr><td>Shipping</td><td>Rs 300 flat per parcel (PK)</td><td>Buyer, passed to courier</td></tr>
+ </table>
+ <p class="mute note">Example: Rs 3,500 piece → buyer pays Rs 3,975 → self-listed seller gets Rs 3,220 → we keep Rs 280 fee + Rs 175 protection.</p>
+</div></section>
+
+<!-- 8 Market -->
+<section class="s"><div class="c">
+ <div class="k">Market</div>
+ <h2>Why now.</h2>
+ <div class="g g3">
+  <div class="card"><b>Mobile wallets are normal</b><span>JazzCash, Easypaisa and Raast make paying online easy, and cash on delivery with clear rules covers everyone else.</span></div>
+  <div class="card"><b>Second-hand is going mainstream</b><span>Vinted, Depop and ThredUp proved the model abroad. Pakistan has no trusted equivalent.</span></div>
+  <div class="card"><b>Diaspora demand</b><span>The UK, Gulf and North America buy vintage and Y2K in local currency.</span></div>
+ </div>
+ <div class="card ph" style="margin-top:16px"><b>Market size: add your figures</b><span>Pakistan online fashion spend, second-hand share, and target-market numbers, each with its source. Left blank on purpose: no invented numbers.</span></div>
+</div></section>
+
+<!-- 9 Competition -->
+<section class="s"><div class="c">
+ <div class="k">Competition</div>
+ <h2>What we do that others don't.</h2>
+ <table>
+  <tr><th></th><th>Facebook / Instagram sellers</th><th>General classifieds</th><th>ONE OF A KIND</th></tr>
+  <tr><td>Paid your way, protected</td><td>No</td><td>No</td><td><b>Yes, 3 days</b></td></tr>
+  <tr><td>Standard grades and flaws</td><td>No</td><td>No</td><td><b>Yes</b></td></tr>
+  <tr><td>Seller identity checked</td><td>No</td><td>Partly</td><td><b>Yes (KYC)</b></td></tr>
+  <tr><td>Live shopping and auctions</td><td>Ad hoc</td><td>No</td><td><b>Built in</b></td></tr>
+  <tr><td>Own inspected stock</td><td>No</td><td>No</td><td><b>Flagship Store</b></td></tr>
+ </table>
+</div></section>
+
+<!-- 10 Go to market -->
+<section class="s"><div class="c dark">
+ <div class="k">Go to market</div>
+ <h2>Launch plan.</h2>
+ <div class="g g3">
+  <div class="card"><span class="big">01</span><b>Founding sellers</b><span>Recruit the best Instagram thrift sellers in Lahore, Karachi and Islamabad with lower fees for early joiners.</span></div>
+  <div class="card"><span class="big">02</span><b>Weekly drops + live</b><span>Friday drops and YouTube shows give people a reason to come back every week.</span></div>
+  <div class="card"><span class="big">03</span><b>Flagship abroad</b><span>Graded vintage and Y2K to the UK, Gulf and North America in local currency.</span></div>
+ </div>
+</div></section>
+
+<!-- 11 Traction -->
+<section class="s"><div class="c">
+ <div class="k">Traction</div>
+ <h2>Where we are.</h2>
+ <div class="g g4">
+  <div class="card"><span class="big">Built</span><span>Full marketplace, seller tools, admin, auctions, live, installable app</span></div>
+  <div class="card ph"><span class="big">[ ]</span><span>Sellers signed up</span></div>
+  <div class="card ph"><span class="big">[ ]</span><span>Pieces listed</span></div>
+  <div class="card ph"><span class="big">[ ]</span><span>Orders and revenue to date</span></div>
+ </div>
+ <p class="mute note">Striped boxes are for your real numbers. Fill them in before you share the deck.</p>
+</div></section>
+
+<!-- 12 Team -->
+<section class="s"><div class="c">
+ <div class="k">Team</div>
+ <h2>Who's building it.</h2>
+ <div class="g g3">
+  <div class="card"><b>Hamza Moon</b><span>Founder and CEO. Background in second-hand clothing sourcing, sorting and trade.</span></div>
+  <div class="card ph"><b>[Name]</b><span>Hub and operations lead, Lahore</span></div>
+  <div class="card ph"><b>[Name]</b><span>Seller growth and customer care</span></div>
+ </div>
+</div></section>
+
+<!-- 13 Ask -->
+<section class="s"><div class="c red">
+ <div class="k">The ask</div>
+ <h2>Help us make second-hand the first choice.</h2>
+ <div class="g g3">
+  <div class="card" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff"><b>[Amount]</b><span>Raising</span></div>
+  <div class="card" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff"><b>Use of funds</b><span>Hub stock and grading · seller acquisition · payments and courier integration · marketing</span></div>
+  <div class="card" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff"><b>Milestones</b><span>[12-month targets: sellers, monthly orders, markets live]</span></div>
+ </div>
+ <div class="foot" style="opacity:.8"><span class="logo">ONEOFAKIND</span><span>support@oneofakindretro.com · oneofakindretro.com</span></div>
+</div></section>
+
+</div>
+<div class="nav"><button id="pv" aria-label="Previous slide">↑</button><button id="nx" aria-label="Next slide">↓</button></div>
+<script>
+(()=>{const d=document.getElementById("deck"),S=[...d.querySelectorAll(".s")];
+const cur=()=>S.reduce((b,s,i)=>Math.abs(s.getBoundingClientRect().top)<Math.abs(S[b].getBoundingClientRect().top)?i:b,0);
+const go=n=>S[Math.max(0,Math.min(S.length-1,n))].scrollIntoView({behavior:"smooth"});
+document.getElementById("pv").onclick=()=>go(cur()-1);document.getElementById("nx").onclick=()=>go(cur()+1);
+addEventListener("keydown",e=>{if(["ArrowRight","ArrowDown","PageDown"," "].includes(e.key)){e.preventDefault();go(cur()+1)}if(["ArrowLeft","ArrowUp","PageUp"].includes(e.key)){e.preventDefault();go(cur()-1)}});
+S.forEach((s,i)=>{const f=s.querySelector(".foot");if(!f){const n=document.createElement("div");n.className="foot";n.innerHTML='<span class="logo">ONEOFAKIND</span><span>'+(i+1)+" / "+S.length+"</span>";s.firstElementChild.append(n)}});})();
+</script>
+</body>
+</html>
