@@ -49,7 +49,7 @@
       const { sb, uid, prof, root, esc, rs, say, panel, empty, must, ask, reload } = c;
       let editing = null;
       const admin = !!prof.is_admin, pick = new Set();
-      let meta = {}, moves = [], trail = [], ctl = null, counted = [];
+      let meta = {}, moves = [], trail = [], returns = [], ctl = null, counted = [];
       let items = [], places = [], stock = [], find = new URLSearchParams(location.search).get("item") || "", filter = "all", made = "";
       const place = id => places.find(p => p.id === id) || { code: "?", name: "?" };
       const held = id => stock.find(s => s.listing_id === id);
@@ -118,11 +118,32 @@
           + (made ? `<section class="card"><div class="lblgrid">${made}</div><div class="cta"><button class="btn p" data-a="qrprint">Print</button></div></section>` : ""),
       };
 
+      // stock checks: records that disagree with each other (nothing is changed here)
+      const mismatches = () => {
+        const out = [];
+        items.forEach(l => {
+          const m = meta[l.id] || {}, w = held(l.id), at = w && w.status;
+          if (l.status === "sold" && (at === "received" || at === "stored")) out.push([l, "Sold, but still on the shelf"]);
+          if (l.status === "live" && (at === "shipped" || at === "returned")) out.push([l, `For sale, but the warehouse says ${at}`]);
+          if (l.status === "live" && m.qty === 0) out.push([l, "For sale, but quantity is 0"]);
+          if ((m.reserved || 0) > (m.qty == null ? 1 : m.qty)) out.push([l, "More held than in stock"]);
+        });
+        return out;
+      };
+      const title = id => ((items.find(l => l.id === id) || {}).data || {}).t || sku(id);
+      const codeInput = id => `<label class="f"><span>Item code or listing number</span><input id="${id}" required placeholder="OOAK-000123"></label>`;
+      views.holds = () => { const on = Object.values(meta).filter(m => m.reserved > 0);
+        return `<form class="card" id="schold"><h3>Hold or release</h3>${codeInput("h_l")}<label class="f"><span>Action</span><select id="h_a"><option value="1">Hold one</option><option value="-1">Release one</option></select></label><label class="f"><span>Note</span><input id="h_n" maxlength="200" placeholder="Who is it held for?"></label><button class="btn p">Save</button></form>`
+          + panel(`Held now (${on.length})`, on.length ? on.map(m => `<div class="scrow"><div class="scinfo"><b>${esc(title(m.listing_id))}</b><span class="sub">${sku(m.listing_id)} · ${m.reserved} held</span></div></div>`).join("") : empty("Nothing is on hold.")); };
+      views.returns = () => (admin ? `<form class="card" id="scret"><h3>Open a return</h3>${codeInput("r_l")}<label class="f"><span>Reason</span><input id="r_r" minlength="3" maxlength="200" required></label><button class="btn p">Open return</button></form>` : "")
+        + panel(`Returns (${returns.length})`, returns.length ? returns.map(r => `<div class="scrow"><div class="scinfo"><b>${esc(r.title || "Deleted listing")}</b><span class="sub">${r.listing_id ? sku(r.listing_id) + " · " : ""}${day(r.opened_at)} · ${esc(r.status)} · ${esc(r.reason)}${r.inspection ? " · " + esc(r.inspection) : ""}</span></div>${admin && r.status === "open" ? `<div class="scacts"><button class="btn sm p" data-a="retok:${r.id}">Passed, restock</button><button class="btn sm" data-a="retno:${r.id}">Failed</button></div>` : ""}</div>`).join("") : empty("No returns yet."));
+      views.checks = () => { const bad = mismatches(); return panel(`Stock checks (${bad.length})`, bad.length ? bad.map(([l, why]) => `<div class="scrow"><div class="scinfo"><b>${esc((l.data || {}).t || "Untitled")}</b><span class="sub">${sku(l.id)} · ${why}</span></div><div class="scacts"><button class="btn sm" data-a="ctl:${l.id}">Stock</button></div></div>`).join("") : empty("Listings and warehouse records agree.")); };
+
       const self = {
         tab: "stock",
         async load() {
           const [a, p, s] = await Promise.all([
-            admin ? sb.rpc("admin_inventory") : sb.from("listings").select("id,shop,price,status,data,created_at,updated_at").eq("owner", uid).order("id", { ascending: false }).limit(500),
+            admin ? sb.rpc("admin_inventory_v2").then(r => r.error ? sb.rpc("admin_inventory") : r) : sb.from("listings").select("id,shop,price,status,data,created_at,updated_at").eq("owner", uid).order("id", { ascending: false }).limit(500),
             sb.from("warehouse_locations").select("id,code,name,city,active").order("code"),
             sb.from("warehouse_items").select("id,listing_id,title,location_id,shelf,status").order("updated_at", { ascending: false }).limit(1000),
             loadQR(),
@@ -132,9 +153,11 @@
           meta = {}; (mm.data || []).forEach(x => (meta[x.listing_id] = x)); moves = mv.data || [];
           const wh = await sb.from("warehouse_history").select("listing_id,from_location,to_location,from_shelf,to_shelf,from_status,to_status,changed_at").order("id", { ascending: false }).limit(200);
           trail = wh.data || [];
+          const rt = await sb.from("inventory_returns").select("id,listing_id,title,reason,status,inspection,opened_at").order("id", { ascending: false }).limit(200);
+          returns = rt.data || [];
         },
         draw() {
-          const tabs = [["stock", "Stock"], ["moves", "History"], ["age", "Ageing"], ["count", "Stock count"], ...(admin ? [["receive", "Receive and move"], ["places", "Locations"]] : []), ["qr", "QR generator"]];
+          const tabs = [["stock", "Stock"], ["moves", "History"], ["age", "Ageing"], ["count", "Stock count"], ["holds", "Holds"], ["returns", "Returns"], ["checks", "Checks"], ...(admin ? [["receive", "Receive and move"], ["places", "Locations"]] : []), ["qr", "QR generator"]];
           root.innerHTML = tabbar(tabs, self.tab) + views[self.tab]();
         },
         async act(kind, id) {
@@ -146,6 +169,11 @@
           if (kind === "cancel") { self.tab = "stock"; return self.draw(); }
           if (kind === "ctl") { ctl = +id; self.tab = "ctl"; self.draw(); return root.scrollIntoView(); }
           if (kind === "ctlcancel") { self.tab = "stock"; return self.draw(); }
+          if (kind === "retok" || kind === "retno") {
+            const note = ask("Inspection note:");
+            if (note !== null && note !== undefined) await run(sb.rpc("inv_return_close", { p_id: +id, p_restock: kind === "retok", p_note: note.slice(0, 200) }));
+            return;
+          }
           if (kind === "agecsv") return csv("inventory-ageing.csv", [["Code", "SKU", "Title", "Days", "Price PKR"], ...items.filter(l => l.status !== "sold").map(l => [sku(l.id), (meta[l.id] || {}).sku || "", (l.data || {}).t, Math.floor((Date.now() - since(l)) / 864e5), l.price])]);
           if (kind === "label") return print(`<div class="lblgrid">${label(items.find(l => l.id === +id))}</div>`, "A4");
           if (kind === "labels") return pick.size ? print(`<div class="lblgrid">${items.filter(l => pick.has(l.id)).map(label).join("")}</div>`, "A4") : say("Tick the items first.");
@@ -177,9 +205,14 @@
           if (e.target.id === "sccount") {
             const lines = [...root.querySelectorAll("[data-cnt]")].filter(i => i.value !== "").map(i => ({ listing_id: +i.dataset.cnt, counted: Math.round(+i.value) }));
             if (!lines.length) return say("Enter at least one count.");
-            const r = await sb.rpc("inv_stock_count", { p_counts: lines });
-            if (r.error) return say(r.error.message);
-            counted = r.data || []; say(counted.length ? counted.length + " difference(s) recorded." : "All counts match."); await self.load(); return self.draw();
+            // the database takes at most 500 lines in one call
+            let found = [];
+            for (let i = 0; i < lines.length; i += 500) {
+              const r = await sb.rpc("inv_stock_count", { p_counts: lines.slice(i, i + 500) });
+              if (r.error) return say(r.error.message);
+              found = found.concat(r.data || []);
+            }
+            counted = found; say(counted.length ? counted.length + " difference(s) recorded." : "All counts match."); await self.load(); return self.draw();
           }
           if (e.target.id === "scedit") {
             const files = [...document.getElementById("e_ph").files], price = Math.round(+v("e_p")), button = e.target.querySelector(".p");
@@ -195,6 +228,14 @@
               if (r.error) throw r.error;
               say("Saved."); self.tab = "stock"; return reload();
             } finally { button.disabled = false; button.textContent = "Save"; }
+          }
+          if (e.target.id === "schold" || e.target.id === "scret") {
+            const hold = e.target.id === "schold", num = (v(hold ? "h_l" : "r_l").match(/(\d+)\s*$/) || [])[1];
+            if (!num) return say("Enter an item code like OOAK-000123.");
+            const r = hold ? await sb.rpc("inv_hold", { p_listing: +num, p_delta: +v("h_a"), p_note: v("h_n") })
+              : await sb.rpc("inv_return_open", { p_listing: +num, p_reason: v("r_r") });
+            if (r.error) return say(/listing_not_found/.test(r.error.message) ? "No item has that number." : /bad_qty/.test(r.error.message) ? "You cannot hold more than you have, or release what is not held." : /not_allowed|forbidden/.test(r.error.message) ? "You cannot change this item." : r.error.code === "23505" ? "A return is already open for this item." : r.error.message);
+            say("Saved."); return reload();
           }
           let table, row;
           if (e.target.id === "scin") {
