@@ -38,3 +38,6 @@ Per module deliver: findings, files, database changes, tests, security notes, de
 - Owner to read the Flagship About wording ("Rag Houses" is unconfirmed wording).
 - Owner to test Seller Central and the Inventory tabs on a real phone with real data.
 - Check whether backend/supabase-admin-portal.sql was run in Supabase.
+
+## Prompt to start the next chat
+Clone everyfinancialsolution/oneofakind, read HANDOVER.md, then continue the upgrade in phases without stopping to ask between phases. For each phase: inspect the existing files, apply targeted patches only, make additive database changes with a rollback, test on phone and desktop sizes, run node tools/verify.cjs, push to a GitHub branch first, then deploy to Hostinger (backup, sw.js bump, cache clear, md5 check), then tell me what changed. Never change the theme or layout. Start with Phase 1 (inventory: multi-warehouse, receiving and inspection, reservations, returns, reconciliation) and keep going through Seller Central, Admin, Dashboards, CRM and SEO. Pause only for deletes, real-money or account changes, or anything that would launch publicly. At the end of each phase give a short report and update HANDOVER.md.
