@@ -1,0 +1,37 @@
+{
+ "id": "/admin.html",
+ "name": "Admin | ONE OF A KIND",
+ "short_name": "Admin",
+ "description": "Staff console: approvals, sellers, orders and customers.",
+ "lang": "en",
+ "dir": "ltr",
+ "start_url": "/admin.html?source=pwa",
+ "scope": "/",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "portrait",
+ "background_color": "#16130F",
+ "theme_color": "#16130F",
+ "categories": [
+  "business",
+  "productivity"
+ ],
+ "prefer_related_applications": false,
+ "icons": [
+  {
+   "src": "assets/icon-admin-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/icon-admin-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

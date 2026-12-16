@@ -1,0 +1,92 @@
+/* Extra Admin Central sections: approvals, sellers, emails, invitations, subscribers and tool links.
+   Loaded only by server-admin.html, after app.js. Every call is checked by the database (is_admin). */
+(()=>{
+ if(typeof SAG=="undefined"||!VIEWS.sadmin)return;
+ const AP={to:"",subject:"",body:""};
+ const add=(group,items,after)=>{let g=SAG.find(x=>x[0]==group);if(!g){g=[group,[]];const i=SAG.findIndex(x=>x[0]==after);SAG.splice(i<0?SAG.length:i+1,0,g)}g[1].push(...items)};
+ add("Today",[["approvals","Approvals"]]);
+ add("Sellers",[["sellers","All sellers"],["invites","Invitations"]]);
+ add("Outreach",[["mail","Emails"],["subs","Subscribers"]],"Catalogue");
+ add("Tools",[["tools","Warehouse and finance"]],"Money");
+ Object.assign(SAI,{approvals:"M9 12l2 2 4-4M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6z",sellers:"M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6",invites:"M3 6h18v12H3zM3 7l9 6 9-6",mail:"M4 4h16v12H8l-4 4zM8 9h8M8 12h5",subs:"M16 11a4 4 0 1 0-8 0M4 21c0-4 4-6 8-6s8 2 8 6M19 8v4M21 10h-4",tools:"M14 7a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-2-2z"});
+ Object.assign(SAT,{approvals:"Listings, seller applications, ID checks and cash outs waiting for you.",sellers:"Every shop, with WhatsApp and email contact.",
+  invites:"Invite a seller by WhatsApp or email. Each invitation creates a one-use supplier code.",mail:"Write to sellers, members or subscribers, and see what was sent.",
+  subs:"People who signed up for the newsletter.",tools:"Open the other admin screens."});
+ const MINE={approvals:["admin_approval_queue"],sellers:["admin_sellers"],invites:["admin_invites"],mail:["admin_mail_log"],subs:["admin_subscribers"]};
+ const redraw=()=>{if(VN=="sadmin"&&vw.open)renderView()};
+ const why=e=>{const m=(e&&e.message)||String(e);return /schema cache|does not exist/i.test(m)?"Run backend/supabase-admin-portal.sql in Supabase to switch this on.":/daily_limit/.test(m)?"Daily email limit reached. Try again tomorrow.":/missing_details/.test(m)?"Fill in every field.":m};
+ const load0=saLoad;
+ saLoad=async function(){
+  const t=SA.tab;if(t!="tools"&&!MINE[t])return load0();
+  if(!srvOn()||!CLOUD.uid)return;SA.loading=true;SA.err="";SA.d=null;
+  try{await CLOUD.init();
+   if(SA.admin===null){const{data}=await CLOUD.sb.from("profiles").select("is_admin").eq("user_id",CLOUD.uid).maybeSingle();SA.admin=!!(data&&data.is_admin)}
+   if(SA.admin){if(t=="tools")SA.d={};else{const r=await CLOUD.sb.rpc(MINE[t][0]);if(SA.tab!=t)return;if(r.error)throw r.error;SA.d={v:r.data}}}
+  }catch(e){SA.err=why(e);SA.d={v:null}}
+  SA.loading=false;redraw()};
+
+ const e2=v=>esc(String(v==null?"":v));
+ const digits=v=>{let d=String(v||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);else if(d.startsWith("0"))d="92"+d.slice(1);return d.length>9?d:""};
+ const wa=(n,t)=>digits(n)?`<a class="btn sm o" target="_blank" rel="noopener" href="https://wa.me/${digits(n)}${t?"?text="+encodeURIComponent(t):""}">WhatsApp</a>`:"";
+ const day=t=>t?new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
+ const table=(head,rows,empty)=>rows.length?`<div class="aptbl"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`:`<p class="sub apempty">${empty}</p>`;
+ const box=(title,inner)=>`<section class="apbox"><h2>${title}</h2>${inner}</section>`;
+ const field=(id,label,ph,v,type)=>`<label class="f"><span>${label}</span><input id="${id}" type="${type||"text"}" placeholder="${ph}" value="${e2(v)}"></label>`;
+ const inviteText=i=>`Hello ${i.name}, you are invited to open a shop on ONE OF A KIND. Your supplier code is ${i.code} (valid 30 days). Open https://oneofakindretro.com/sell.html , sign in with your email and enter the code.`;
+ const TPL={welcome:["Welcome to ONE OF A KIND","Hello,\n\nThank you for joining ONE OF A KIND. List clear photos, honest condition and real measurements.\n\nNeed help? WhatsApp +44 7708 213434."],
+  photos:["Please improve your listing photos","Hello,\n\nPlease add clear photos in daylight (front, back, label and any flaw) to your listings. Good photos sell faster."],
+  news:["New pieces this week","Hello,\n\nFresh one-of-one pieces have just landed. Have a look before they are gone."]};
+
+ const page={
+  approvals(q){if(!q)return "";const L=q.listings||[];
+   const cards=L.map(l=>{const d=l.data||{},img=(d.imgs&&d.imgs[0])||d.img||"";return `<article class="apcard">${/^(https:\/\/|data:image\/)/.test(img)?`<img src="${e2(img)}" alt="" loading="lazy">`:`<div class="apnoimg">No photo</div>`}<div><b>${e2(d.t||"Untitled")}</b><p class="sub">${e2(l.shop)} · Rs ${Number(l.price||0).toLocaleString("en-PK")} · ${e2(d.c)} · ${e2(d.s)}</p><p class="apdesc">${e2(d.desc)}</p><div class="aprow"><button class="btn sm p" data-ap="ok:${l.id}">Approve</button><button class="btn sm o" data-ap="no:${l.id}">Reject</button></div></div></article>`}).join("");
+   const more=[["apps","Seller applications",(q.applications||[]).length],["kyc","Identity checks",(q.kyc||[]).length],["payouts","Cash outs",(q.payouts||[]).length]];
+   return `<div class="adq">${more.map(x=>`<button class="adqi ${x[2]?"hot":""}" data-sat="${x[0]}"><b>${x[2]}</b><span>${x[1]}</span></button>`).join("")}</div>`+box(`Listings waiting (${L.length})`,L.length?`<div class="apgrid">${cards}</div>`:`<p class="sub apempty">No listings are waiting.</p>`)},
+  sellers(l){if(!l)return "";return box(`Sellers (${l.length})`,`<input id="ap_find" class="apfind" type="search" placeholder="Find a shop, city or email" aria-label="Find a seller">`+
+   table(["Shop","Contact","City","Live","Sold","Status",""],l.map(s=>`<tr><td><b>${e2(s.shop)}</b></td><td>${e2(s.email)}<br><small>${e2(s.whatsapp||s.phone)}</small></td><td>${e2(s.city)}</td><td>${s.live}</td><td>${s.sold}</td><td><span class="chip ${s.active?"mint":"sz"}">${s.active?"Active":"Off"}</span></td><td class="aprow">${wa(s.whatsapp||s.phone,"Hello "+s.shop+", this is ONE OF A KIND.")}<button class="btn sm o" data-ap="mailto:${e2(s.email)}">Email</button><button class="btn sm o" data-ap="${s.active?"off":"on"}:${e2(s.user_id)}">${s.active?"Suspend":"Restore"}</button></td></tr>`),"No sellers yet."))},
+  invites(l){return box("Invite a seller",`<div class="apform">${field("iv_name","Name or shop","e.g. Maryam Vintage","")}${field("iv_wa","WhatsApp number","+92 3xx xxxxxxx","","tel")}${field("iv_em","Email (optional, sends the invitation)","name@example.com","","email")}</div><div class="aprow"><button class="btn p" data-ap="invite:">Create invitation</button><a class="btn o" href="invitations.html">Design an invitation card</a></div>`)+
+   box("Recent invitations",table(["Name","Code","Sent","Status",""],(l||[]).map(i=>`<tr><td><b>${e2(i.name)}</b><br><small>${e2(i.email||i.whatsapp)}</small></td><td><code>${e2(i.code)}</code></td><td>${day(i.created_at)}</td><td><span class="chip ${i.used?"mint":"sz"}">${i.used?"Joined":"Waiting"}</span></td><td class="aprow">${i.used?"":wa(i.whatsapp,inviteText(i))}<button class="btn sm o" data-ap="copy:${e2(i.code)}">Copy code</button></td></tr>`),"No invitations yet."))},
+  mail(l){return box("Write an email",`<div class="apform"><label class="f"><span>Send to</span><select id="ml_aud">${[["","One address"],["sellers","All sellers"],["subscribers","Newsletter subscribers"],["members","All members"]].map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select></label>${field("ml_to","Email address (for one address)","name@example.com",AP.to,"email")}<label class="f"><span>Start from</span><select id="ml_tpl"><option value="">Blank</option><option value="welcome">Welcome</option><option value="photos">Improve photos</option><option value="news">New arrivals</option></select></label></div>${field("ml_sub","Subject","",AP.subject)}<label class="f"><span>Message</span><textarea id="ml_body" rows="7" maxlength="4000">${e2(AP.body)}</textarea></label><button class="btn p" data-ap="send:">Send email</button><p class="sub">Sent from info@oneofakindretro.com; replies from sellers go to seller@. Emails leave in small batches every 2 minutes, up to 300 people per send.</p>`)+
+   box("Sent and waiting",table(["When","To","Subject","Status"],(l||[]).map(m=>`<tr><td>${day(m.at)}</td><td>${e2(m.email)}</td><td>${e2(m.title)}${m.error?`<br><small class="aperr">${e2(m.error)}</small>`:""}</td><td><span class="chip ${m.status=="sent"?"mint":m.status=="failed"?"flw":"sz"}">${e2(m.status)}</span></td></tr>`),"Nothing sent yet."))+
+   box("Read incoming mail",`<p class="sub">info@ and inquiry@ arrive in the info@ mailbox. seller@, sellercentral@ and sales@ arrive in the sales@ mailbox.</p><a class="btn o" target="_blank" rel="noopener" href="https://mail.hostinger.com">Open webmail</a>`)},
+  subs(l){l=l||[];return box(`Subscribers (${l.length})`,`<div class="aprow"><button class="btn sm o" data-ap="csv:">Download list</button><button class="btn sm o" data-ap="newsto:">Email all subscribers</button></div>`+table(["Email","Joined",""],l.map(s=>`<tr><td>${e2(s.email)}</td><td>${day(s.created_at)}</td><td><button class="btn sm o" data-ap="unsub:${e2(s.email)}">Remove</button></td></tr>`),"No subscribers yet."))},
+  tools(){return `<div class="aptools">${[["inventory.html","Inventory","Every piece, locations and QR codes"],["shipping-labels.html","Shipping labels","Print labels and mark parcels shipped"],["finance.html","Finance","Sales, fees and totals"],["accounts.html","Accounts","Payment accounts and ledger"],["marketing.html","Promote","Boosts, price drops and business cards"],["emails.html","Email templates","Ready-made messages"],["invitations.html","Invitation cards","Design and download cards"],["newsletter.html","Newsletter page","The public sign-up page"],["seller-central.html","Seller Central","See what sellers see"]].map(x=>`<a href="${x[0]}"><b>${x[1]}</b><span>${x[2]}</span></a>`).join("")}</div>`}};
+
+ const body0=saBody;
+ saBody=function(){const t=SA.tab;if(!page[t])return body0();if(!SA.d)return `<div class="adsk"><i></i><i></i><i></i></div>`;return page[t](SA.d.v)};
+
+ const run=async(fn,args,ok)=>{const{data,error}=await CLOUD.sb.rpc(fn,args);if(error){toast(why(error));return null}toast(typeof ok=="function"?ok(data):ok);return data===null?true:data};
+ const reload=()=>{SA.d=null;saLoad();redraw()};
+ const go=tab=>{SA.tab=tab;reload()};
+ const val=id=>(($(id)||{}).value||"").trim();
+ const click0=VIEWS.sadmin.click;
+ VIEWS.sadmin.click=async function(e,a){
+  const b=e.target.closest("[data-ap]");if(!b)return click0&&click0.call(this,e,a);
+  const s=b.dataset.ap,i=s.indexOf(":"),act=s.slice(0,i),id=s.slice(i+1);if(b.disabled)return;
+  if(act=="mailto"){AP.to=id;return go("mail")}
+  if(act=="newsto"){go("mail");setTimeout(()=>{const x=$("ml_aud");if(x)x.value="subscribers"},900);return}
+  if(act=="copy")return navigator.clipboard.writeText(id).then(()=>toast("Code copied"),()=>toast("Copy blocked. Select the code instead."));
+  if(act=="csv"){const rows=["email,joined",...((SA.d&&SA.d.v)||[]).map(x=>`"${String(x.email).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}",${x.created_at}`)];const u=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"})),l=document.createElement("a");l.href=u;l.download="subscribers.csv";l.click();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
+  b.disabled=true;
+  try{
+   if(act=="ok"){if(await run("admin_review_listing",{lid:+id,ok:true},"Listing approved"))reload()}
+   else if(act=="no"){const r=prompt("Why is it rejected? The seller sees this.");if(r&&r.trim()&&await run("admin_review_listing",{lid:+id,ok:false,why:r.trim()},"Listing rejected"))reload()}
+   else if(act=="off"){const r=prompt("Why is this seller suspended?");if(r&&r.trim()&&await run("admin_set_seller",{target:id,active:false,why:r.trim()},"Seller suspended"))reload()}
+   else if(act=="on"){if(await run("admin_set_seller",{target:id,active:true},"Seller restored"))reload()}
+   else if(act=="invite"){const name=val("iv_name"),num=val("iv_wa"),em=val("iv_em");if(name.length<2||(!digits(num)&&!em)){toast("Add a name and a WhatsApp number or email");return}
+    const code=await run("admin_invite",{p_name:name,p_whatsapp:digits(num)||null,p_email:em||null},c=>"Invitation created: "+c);if(code){reload()}}
+   else if(act=="send"){const aud=val("ml_aud"),to=aud||val("ml_to"),sub=val("ml_sub"),txt=val("ml_body");if(!to||(!aud&&!to.includes("@"))||!sub||!txt){toast("Add who it is for, a subject and a message");return}
+    if(aud&&!confirm("Send this email to "+$("ml_aud").selectedOptions[0].text.toLowerCase()+"?"))return;
+    const n=await run("admin_send_mail",{p_to:to,p_subject:sub,p_body:txt},n=>n?`${n} email${n==1?"":"s"} queued`:"Nobody to send to yet");if(n){AP.to=AP.subject=AP.body="";reload()}}
+   else if(act=="unsub"){if(confirm("Remove "+id+" from the newsletter?")&&await run("admin_subscribers",{p_remove:id},"Removed"))reload()}
+  }finally{b.disabled=false}};
+
+ const change0=VIEWS.sadmin.change;
+ VIEWS.sadmin.change=async function(e,a){if(e.target.id=="ml_tpl"){const t=TPL[e.target.value]||["",""];$("ml_sub").value=AP.subject=t[0];$("ml_body").value=AP.body=t[1];return}return change0&&change0.call(this,e,a)};
+ const input0=VIEWS.sadmin.input;
+ VIEWS.sadmin.input=function(e){const t=e.target;
+  if(t.id=="ap_find"){const q=t.value.toLowerCase();t.parentNode.querySelectorAll("tbody tr").forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(q));return}
+  if(t.id=="ml_to")AP.to=t.value;else if(t.id=="ml_sub")AP.subject=t.value;else if(t.id=="ml_body")AP.body=t.value;
+  return input0&&input0.call(this,e)};
+ redraw();
+})();

@@ -1,0 +1,64 @@
+/* Seller Central uses the same light theme as the shop: cream page, white cards, ink text, tomato accents. */
+body.sc{--gold:#C73A1F;--gold-bright:#C73A1F;--gold-dark:#A92E16;--ink:#16130F;--mute:#6B6458;--card-bg:#fff;--card-border:#E4DDCE;--success:#2F5D46;--warning:#9a6a00;--danger:#C73A1F;
+ background:#F5F1E8!important;color:#16130F}
+body.sc h1,body.sc h2,body.sc h3{font-weight:700;letter-spacing:0;color:#16130F}
+.schd{background:#fff!important;border-bottom:1px solid #E4DDCE!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.schd-brand b{color:#16130F}.schd-brand small{color:#C73A1F}
+.schd a{color:#16130F}
+.schd-shop{border:1px solid #E4DDCE!important;color:#16130F!important;background:#fff!important}
+.schd nav a{color:#6B6458!important}.schd nav a:hover{color:#16130F!important;background:#EDE6D6!important}
+.schd nav a[aria-current="page"]{color:#16130F!important;border-bottom-color:#C73A1F!important;background:transparent!important}
+.sc-hero{background:#16130F!important;color:#F5F1E8;border:0!important}
+body.sc .sc-hero h1,body.sc .sc-hero p{color:#F5F1E8}.sc-hero p{opacity:.8}
+.sc-hero-visual svg *{stroke:#E8C27A}
+body.sc:not([data-pg=admin]) .card,.scwrap .card,.sc .card{background:#fff!important;border:1px solid #E4DDCE!important;box-shadow:0 1px 2px rgba(22,19,15,.04)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#16130F;border-radius:16px}
+.scwrap .sub,.sc .sub,.sc-section-title{color:#6B6458!important}
+.sc .scnum,.sc b,.sc strong{color:#16130F}
+.scwrap .btn,.sc .btn{background:#EDE6D6;color:#16130F;border:1px solid #E4DDCE;box-shadow:none}
+.scwrap .btn:hover,.sc .btn:hover{background:#E4DDCE;box-shadow:none}
+.scwrap .btn.p,.scwrap .btn.sm.p{background:#16130F;color:#F5F1E8!important;border-color:#16130F;box-shadow:none}
+.scwrap .btn.p:hover{background:#2a251d;box-shadow:none}
+.scwrap .btn.danger{background:#fbe9e5;color:#C73A1F;border-color:#f1c4ba}
+.scwrap input,.scwrap select,.scwrap textarea,.sc input,.sc select,.sc textarea{background:#fff;color:#16130F;border:1px solid #E4DDCE;border-radius:10px}
+.scwrap input::placeholder,.scwrap textarea::placeholder{color:#9a9285}
+.scwrap input[type=file]{background:#fff!important;color:#16130F!important;border:1px dashed #cfc6b2!important}
+.scwrap input[type=file]::file-selector-button{background:#16130F;color:#F5F1E8}
+.scrow>img,.scnoimg{background:#EDE6D6;border:1px solid #E4DDCE}
+.scrow{border-color:#E4DDCE!important}
+.lk,.smi{color:#16130F}
+.sc-action-card,.sc-resource-card{background:#fff!important;border:1px solid #E4DDCE!important;color:#16130F}
+.sc-action-card h3,.sc-resource-card h3{color:#16130F}.sc-action-card p,.sc-resource-card p{color:#6B6458}
+.sc-action-icon,.sc-resource-icon{background:#EDE6D6!important;color:#16130F}
+.sc-action-icon svg,.sc-resource-icon svg{stroke:#16130F}
+.sc-action-primary{background:#16130F!important}.sc-action-primary h3,.sc-action-primary p{color:#F5F1E8}.sc-action-primary .sc-action-icon{background:rgba(232,194,122,.2)!important}.sc-action-primary .sc-action-icon svg{stroke:#E8C27A}
+.sc-help{background:#16130F!important;color:#F5F1E8}.sc-help h2,.sc-help p{color:#F5F1E8}
+.btn-gold{background:#E8C27A;color:#16130F!important}.btn-outline{border-color:rgba(232,194,122,.6);color:#E8C27A!important}
+.scft{background:#16130F;color:#F5F1E8}
+.scbar{background:#fff!important;border-top:1px solid #E4DDCE!important}
+.scbar button{color:#6B6458!important}.scbar button.on{color:#C73A1F!important}
+.scbar button[data-tab=add]{background:#16130F!important;color:#F5F1E8!important}
+.sc table th{color:#6B6458}.sc table td,.sc table th{border-color:#E4DDCE}
+#scmsg{background:#16130F;color:#F5F1E8}
+.scrad{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-weight:500;margin:4px 0}.scrad input{width:auto!important}
+.scsplit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+[hidden]{display:none!important}
+.scft b,.sc-help b{color:#F5F1E8!important}body.sc .sc-help h2,body.sc .sc-action-primary h3{color:#F5F1E8}
+body.sc .sc-action-primary .sc-action-content h3,body.sc .sc-action-primary .sc-action-content p{color:#F5F1E8!important}
+
+/* Sub-pages on phones: inputs always white, stat cards two across, readable footer. Dec 2026 */
+body.sc .scwrap input,body.sc .scwrap select,body.sc .scwrap textarea,body.sc .scbar>input{background:#fff!important;color:#16130F!important;border:1.5px solid #E4DDCE!important}
+body.sc .scwrap input::placeholder{color:#8A8272!important}
+body.sc .scwrap .pgrid{grid-template-columns:repeat(2,1fr)}
+body.sc .scwrap .pgrid .card{padding:12px 14px}
+body.sc .scwrap .pgrid .scnum{font-size:22px;margin:2px 0 0}
+@media(min-width:821px){body.sc .scwrap .pgrid{grid-template-columns:repeat(4,1fr)}}
+body.sc footer a{color:#D8CFBB}
+body.sc div.cta{background:transparent!important;box-shadow:none!important;padding:0!important}
+body.sc .scft a{color:#D8CFBB!important}
+body.sc .scft a:hover{color:#E8C27A!important}
+
+/* Bulk tools in My listings. Dec 2026 */
+.scbulk{display:grid;gap:10px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid #E4DDCE}
+.scbulkf{display:flex;gap:8px;flex-wrap:wrap}.scbulkf input{flex:1 1 180px}.scbulkf select{flex:0 0 auto}
+.scbulka{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.scbulka .sub{margin-right:auto}
+.scck{display:flex;align-items:center;padding:0 10px 0 0}.scck input{width:22px;height:22px;accent-color:#C73A1F}

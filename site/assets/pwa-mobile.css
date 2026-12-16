@@ -1,0 +1,605 @@
+/* ============================================
+   ONE OF A KIND - Mobile PWA Enhancement CSS
+   App-like experience for all pages
+   ============================================ */
+
+/* ===== PWA Detection & Safe Areas ===== */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --nav-height: 64px;
+  --header-height: 56px;
+}
+
+/* ===== Overflow fix: grid children may shrink, so no section can widen the page past the screen ===== */
+.cx > * { min-width: 0; }
+.cl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cl li { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .cl { grid-template-columns: 1fr; } }
+
+/* PWA standalone mode detection */
+@media all and (display-mode: standalone) {
+  body {
+    padding-top: var(--safe-top);
+  }
+
+  /* only reserve room for the PWA bar on pages that do not already have the site's own dock */
+  body:not(:has(nav.dock)) {
+    padding-bottom: calc(var(--nav-height) + var(--safe-bottom));
+  }
+
+  body:has(nav.dock) .pwa-nav {
+    display: none !important;
+  }
+
+  header {
+    padding-top: var(--safe-top);
+  }
+
+  .pwa-nav {
+    display: flex !important;
+  }
+
+  /* Hide browser-style elements in PWA */
+  .strip {
+    display: none !important;
+  }
+
+  /* Adjust header for PWA */
+  header .bar {
+    padding-top: 8px;
+  }
+}
+
+/* ===== Mobile Bottom Navigation ===== */
+.pwa-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--nav-height) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: rgba(22, 19, 15, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 9999;
+}
+
+.pwa-nav-inner {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  height: var(--nav-height);
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 0 8px;
+}
+
+.pwa-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: 8px 4px;
+  text-decoration: none;
+  color: rgba(245, 241, 232, 0.5);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: all 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+}
+
+.pwa-nav-item:active {
+  transform: scale(0.95);
+}
+
+.pwa-nav-item.active {
+  color: #E8C27A;
+}
+
+.pwa-nav-item.active::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  background: #E8C27A;
+  border-radius: 50%;
+}
+
+.pwa-nav-icon {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pwa-nav-item.active .pwa-nav-icon {
+  stroke-width: 2.2;
+}
+
+.pwa-nav-label {
+  display: block;
+  line-height: 1;
+}
+
+/* Badge on nav item */
+.pwa-nav-badge {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 18px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: #C73A1F;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  border-radius: 8px;
+}
+
+/* ===== Mobile Header Enhancements ===== */
+@media (max-width: 768px) {
+  /* Sticky header with blur */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(22, 19, 15, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  /* Compact mobile header */
+  header .bar {
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  /* Mobile logo */
+  header .logo .brandwm {
+    display: none;
+  }
+
+  header .logo .brandmk {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Mobile search */
+  header .sw {
+    flex: 1;
+    max-width: none;
+  }
+
+  header .search {
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 20px;
+  }
+
+  header .search input {
+    padding: 10px 16px;
+    font-size: 15px;
+  }
+
+  /* Hide catalog button on mobile */
+  header .catb {
+    display: none;
+  }
+
+  /* Mobile action buttons */
+  header .btn.ico {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 20px;
+  }
+
+  /* Hide sell button in header when nav is visible */
+  @media all and (display-mode: standalone) {
+    header #sellBtn {
+      display: none;
+    }
+  }
+}
+
+/* ===== Pull to Refresh ===== */
+.ptr-loading {
+  position: fixed;
+  top: var(--safe-top);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 40px;
+  background: rgba(22, 19, 15, 0.95);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.ptr-loading.visible {
+  opacity: 1;
+}
+
+.ptr-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(232, 194, 122, 0.3);
+  border-top-color: #E8C27A;
+  border-radius: 50%;
+  animation: ptr-spin 0.8s linear infinite;
+}
+
+@keyframes ptr-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== Page Transitions ===== */
+.page-transition {
+  animation: pageIn 0.3s ease-out;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===== Touch Optimizations ===== */
+@media (max-width: 768px) {
+  /* Larger touch targets */
+  a, button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Remove hover effects on touch */
+  @media (hover: none) {
+    a:hover, button:hover {
+      transform: none;
+      box-shadow: none;
+    }
+  }
+
+  /* Active states for touch */
+  a:active, button:active {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
+
+  /* Disable text selection on UI elements */
+  .pwa-nav, header, .btn {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Hide scrollbars on mobile */
+  ::-webkit-scrollbar {
+    display: none;
+  }
+
+  body {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* ===== Mobile Cards & Lists ===== */
+@media (max-width: 768px) {
+  /* Full-width cards on mobile */
+  .pop-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .pop-card.featured {
+    grid-column: span 1 !important;
+  }
+
+  /* Swipeable carousel */
+  .hcr-wrap {
+    padding: 0 16px;
+    scroll-padding: 16px;
+  }
+
+  .hcr-card {
+    flex: 0 0 85vw;
+    max-width: 300px;
+  }
+
+  /* Mobile-optimized product grid */
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding: 0 12px;
+  }
+
+  .grid .card {
+    border-radius: 12px;
+  }
+
+  .grid .card img {
+    border-radius: 12px 12px 0 0;
+  }
+}
+
+/* ===== Mobile Forms ===== */
+@media (max-width: 768px) {
+  input, select, textarea {
+    font-size: 16px !important; /* Prevents iOS zoom */
+    padding: 14px 16px;
+    border-radius: 12px;
+  }
+
+  .btn {
+    padding: 14px 24px;
+    font-size: 15px;
+    border-radius: 12px;
+  }
+
+  .btn.p {
+    width: 100%;
+  }
+}
+
+/* ===== Splash Screen Styling ===== */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  background: #16130F;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.splash-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-logo {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 24px;
+  animation: splashPulse 1.5s ease-in-out infinite;
+}
+
+.splash-text {
+  color: #F5F1E8;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+@keyframes splashPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 0.8; }
+}
+
+/* ===== iOS Status Bar ===== */
+@supports (padding-top: env(safe-area-inset-top)) {
+  body {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  header {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+/* ===== Add to Home Screen Banner ===== */
+.a2hs-banner {
+  position: fixed;
+  bottom: 80px;
+  left: 16px;
+  right: 16px;
+  background: linear-gradient(135deg, #1a1714 0%, #16130F 100%);
+  border: 1px solid rgba(232, 194, 122, 0.2);
+  border-radius: 16px;
+  padding: 16px;
+  display: none;
+  align-items: center;
+  gap: 16px;
+  z-index: 9998;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.a2hs-banner.show {
+  display: flex;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.a2hs-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.a2hs-text {
+  flex: 1;
+}
+
+.a2hs-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #F5F1E8;
+  margin: 0 0 4px;
+}
+
+.a2hs-desc {
+  font-size: 13px;
+  color: rgba(245, 241, 232, 0.6);
+  margin: 0;
+}
+
+.a2hs-install {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #C73A1F 0%, #a52f19 100%);
+  border: none;
+  border-radius: 20px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.a2hs-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 12px;
+  color: rgba(245, 241, 232, 0.6);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ===== Offline Indicator ===== */
+.offline-indicator {
+  position: fixed;
+  top: var(--safe-top);
+  left: 0;
+  right: 0;
+  background: #C73A1F;
+  color: #fff;
+  text-align: center;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 10001;
+  transform: translateY(-100%);
+  transition: transform 0.3s ease;
+}
+
+.offline-indicator.visible {
+  transform: translateY(0);
+}
+
+/* ===== Mobile Modal/Sheet ===== */
+.mobile-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #1a1714;
+  border-radius: 20px 20px 0 0;
+  padding: 24px;
+  padding-bottom: calc(24px + var(--safe-bottom));
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+  z-index: 10000;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.mobile-sheet.open {
+  transform: translateY(0);
+}
+
+.mobile-sheet-handle {
+  width: 40px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+  margin: 0 auto 20px;
+}
+
+.mobile-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+  z-index: 9999;
+}
+
+.mobile-sheet-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ===== Haptic Feedback Visual ===== */
+@keyframes hapticPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+
+.haptic {
+  animation: hapticPulse 0.1s ease-out;
+}
+
+/* ===== Dark Mode Enhancements ===== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
+
+  /* Ensure consistent dark styling */
+  body {
+    background: #16130F;
+    color: #F5F1E8;
+  }
+}
+
+/* ===== Reduced Motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

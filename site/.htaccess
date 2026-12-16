@@ -1,0 +1,50 @@
+# For Hostinger (and any Apache/LiteSpeed host). Upload next to index.html in public_html.
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.gstatic.com https://www.google.com/recaptcha/ https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://docs.google.com https://script.google.com https://script.googleusercontent.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.google.com/recaptcha/ https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), payment=()"
+  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains"
+  <FilesMatch "\.(woff2|png|jpg|webp|svg)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "(sw\.js|\.html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "^manifest\.(webmanifest|json)$">
+    Header set Content-Type "application/manifest+json"
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+# Compress text files (cuts app.js from ~450 KB to ~110 KB on the wire). Hostinger runs LiteSpeed, which honours this.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json application/manifest+json image/svg+xml text/xml application/xml text/plain
+</IfModule>
+AddType application/manifest+json .webmanifest
+ErrorDocument 404 /404.html
+ErrorDocument 500 /500.html
+ErrorDocument 503 /500.html
+# One canonical address: https://oneofakindretro.com (no www). Handles http and www in a single redirect.
+RewriteEngine On
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^(.*)$ https://oneofakindretro.com/$1 [L,R=301]
+# No folder listings
+Options -Indexes
+
+# Never serve setup notes, SQL, server code or scripts as web files
+<FilesMatch "\.(md|sql|gs|ts|py|rules)$">
+  Require all denied
+</FilesMatch>
+# Block the whole backend folder (even if it gets uploaded by mistake)
+RewriteRule ^backend(/|$) - [F,L]
+# Block hidden files and folders such as .git or .env (the .htaccess itself is never served by Apache)
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+# Local backup copy of the site: never serve it if it gets uploaded by mistake
+RedirectMatch 404 "^/updated[ _-]files(/|$)"
+# Grade B and Grade C now have separate pages
+RedirectMatch 301 "^/category-grade-b-and-grade-c\.html$" "/category-grade-b.html"

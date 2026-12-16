@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ONE OF A KIND Flagship | 3D boutique</title>
+<meta name="description" content="Walk into the ONE OF A KIND flagship: brand rooms of graded pre-owned pieces.">
+<style>
+:root{--g:#E8C27A;--t:#F4EFE6;--m:#a39a8a}*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B0907;color:var(--t);font:15px/1.5 system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;perspective:1100px;background:radial-gradient(900px 500px at 50% 0,#2b2218,#0B0907 70%)}
+#floor{position:absolute;left:-50%;right:-50%;bottom:-30%;height:75%;transform:rotateX(72deg);transform-origin:50% 0;background:repeating-linear-gradient(90deg,rgba(232,194,122,.08) 0 2px,transparent 2px 120px),repeating-linear-gradient(0deg,rgba(232,194,122,.08) 0 2px,transparent 2px 120px),linear-gradient(#17120d,#2a2116)}
+header{position:fixed;top:0;left:0;right:0;text-align:center;padding:16px 10px;z-index:5}
+header small{display:block;color:var(--g);letter-spacing:.4em;font-size:10px}header b{font-weight:300;letter-spacing:.35em;font-size:22px}
+header a{position:absolute;left:14px;top:16px;color:var(--m);text-decoration:none;font-size:13px}
+#rail{position:absolute;inset:0;display:flex;align-items:center;gap:26px;padding:90px 0 60px calc(50vw - min(43vw,230px));overflow-x:auto;scroll-snap-type:x mandatory;transform-style:preserve-3d;scrollbar-width:none}
+#rail::-webkit-scrollbar{display:none}
+.room{flex:0 0 min(86vw,460px);max-height:100%;scroll-snap-align:center;border-radius:22px;border:1px solid rgba(255,255,255,.22);padding:16px;overflow:auto;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.03));backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .15s linear,opacity .15s linear;scrollbar-width:none}
+.room h2{margin:0;font-weight:300;font-size:26px}.room .n{color:var(--g);letter-spacing:.3em;font-size:10px}.room .c{color:var(--m);font-size:12px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.p{color:inherit;text-decoration:none}.ph{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.2);background:#2a2116 center/cover}
+.ph:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.28),transparent 45%)}
+.p b{display:block;font-weight:500;font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p span{color:var(--g);font-size:12px}
+#doors{position:fixed;inset:0;z-index:20;display:flex;pointer-events:none}
+#doors div{flex:1;background:#0B0907;display:flex;align-items:center;color:var(--g);letter-spacing:.35em;font-size:15px;transition:transform 1.5s cubic-bezier(.22,1,.36,1) .35s;padding:0 10px}
+#doors .l{justify-content:flex-end;border-right:1px solid var(--g)}#doors .r{border-left:1px solid var(--g)}
+#doors.open .l{transform:translateX(-101%)}#doors.open .r{transform:translateX(101%)}
+footer{position:fixed;bottom:8px;left:0;right:0;text-align:center;color:rgba(244,239,230,.4);font-size:10px;padding:0 14px;z-index:5}
+.empty{margin:auto;color:var(--m);text-align:center}
+</style></head><body>
+<div id="doors"><div class="l">ONE OF</div><div class="r">A KIND</div></div>
+<header><a href="flagship-store.html">← Flagship store</a><small>FLAGSHIP</small><b>ONE OF A KIND</b></header>
+<div id="stage"><div id="floor"></div><div id="rail"><div class="empty">Opening the rooms…</div></div></div>
+<footer>Pre-owned pieces, independently sourced and graded. ONE OF A KIND is not affiliated with the brands shown.</footer>
+<script>
+var SB='https://hrhscamynscrkyfqalhd.supabase.co',KEY='sb_publishable_tKxisgo5edQH2XMMHwY-5Q_Qahq76O8';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function safeUrl(u){return /^https:\/\//.test(u)?u:''}
+setTimeout(function(){document.getElementById('doors').classList.add('open')},150);
+fetch(SB+'/rest/v1/listings?select=id,price,data&approved=eq.true&status=eq.live&order=id.desc&limit=300',{headers:{apikey:KEY}}).then(function(r){return r.json()}).then(function(rows){
+  var m={},order=[];(rows||[]).forEach(function(l){var d=l.data||{},b=d.b&&d.b!=='Unbranded'?d.b:'Archive finds';if(!m[b]){m[b]=[];order.push(b)}m[b].push(l)});
+  order.sort(function(a,b){return (a==='Archive finds')-(b==='Archive finds')||m[b].length-m[a].length});
+  var rail=document.getElementById('rail');
+  if(!order.length){rail.innerHTML='<div class="empty">New pieces arrive every Friday at 8 PM.</div>';return}
+  rail.innerHTML=order.map(function(b,i){return '<section class="room"><div class="n">ROOM '+String(i+1).padStart(2,'0')+'</div><h2>'+esc(b)+'</h2><div class="c">'+m[b].length+' pre-owned piece'+(m[b].length>1?'s':'')+'</div><div class="grid">'+m[b].slice(0,12).map(function(l){var d=l.data||{},im=safeUrl((d.imgs&&d.imgs[0])||d.img||'');return '<a class="p" href="item.html?id='+l.id+'"><div class="ph"'+(im?' style="background-image:url(\''+esc(im)+'\')"':'')+'></div><b>'+esc(d.t||'One of a kind piece')+'</b><span>Rs '+Math.round(l.price||0).toLocaleString('en-PK')+' · '+esc(d.c||'')+'</span></a>'}).join('')+'</div></section>'}).join('');
+  var rooms=[].slice.call(rail.querySelectorAll('.room'));
+  function tick(){var cx=rail.scrollLeft+rail.clientWidth/2;rooms.forEach(function(r){var mid=r.offsetLeft+r.offsetWidth/2,d=Math.max(-1,Math.min(1,(mid-cx)/r.offsetWidth));r.style.transform='perspective(900px) rotateY('+(-d*38)+'deg) scale('+(1-Math.abs(d)*.14)+')';r.style.opacity=1-Math.abs(d)*.45})}
+  rail.addEventListener('scroll',tick,{passive:true});tick();
+}).catch(function(){document.getElementById('rail').innerHTML='<div class="empty">Could not load the rooms. Please refresh.</div>'});
+</script></body></html>

@@ -1,0 +1,25 @@
+/* Home: "Most popular categories". Light cards on the page's own cream background; icons are the site's SVG glyphs. */
+.pop-new{background:transparent;padding:32px 0 8px}
+.pop-new h2{font-size:24px;font-weight:700;color:var(--ink);margin:0 0 18px}
+.pop-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.pop-card{display:flex;align-items:center;gap:14px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink);transition:border-color .2s,transform .2s}
+.pop-card:hover{border-color:var(--ink);transform:translateY(-1px)}
+.pop-card.featured{grid-column:span 2;background:var(--ink);border-color:var(--ink)}
+.pop-card-icon{width:46px;height:46px;flex:none;display:grid;place-items:center;background:var(--sand);border-radius:12px;color:var(--ink)}
+.pop-card.featured .pop-card-icon{background:rgba(232,194,122,.16);color:#E8C27A}
+.pop-card-icon svg.g{width:26px;height:26px;aspect-ratio:auto;fill:currentColor}
+.pop-card-txt b{display:block;font-size:16px;font-weight:600;color:var(--ink)}
+.pop-card-txt span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.pop-card.featured .pop-card-txt b{color:#F5F1E8}.pop-card.featured .pop-card-txt span{color:rgba(245,241,232,.7)}
+.pop-brands{padding-top:22px;border-top:1px solid var(--line)}
+.pop-brands h3{font-size:16px;font-weight:600;color:var(--ink);margin:0 0 14px}
+.pop-pills{display:flex;gap:8px;flex-wrap:wrap}
+.pop-pill{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;background:#fff;border:1px solid var(--line);border-radius:100px;font:500 14px var(--fb);color:var(--ink);text-decoration:none;cursor:pointer}
+.pop-pill:hover{border-color:var(--ink)}
+@media(max-width:900px){.pop-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.pop-grid{grid-template-columns:1fr;gap:10px}.pop-card.featured{grid-column:span 1}}
+/* the older version of this section is replaced by the one above */
+#popular{display:none}
+/* Seasonal cards: four equal cards on desktop (no clipped fourth card); phone rows line up with the page edge. */
+@media(min-width:901px){.hero-carousel .hcr-wrap{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;padding:8px 0}.hero-carousel .hcr-card{flex:none;width:auto;min-height:170px;padding:20px}.pop-card.featured{grid-column:span 1}}
+@media(max-width:900px){.hero-carousel .hcr-wrap{padding-left:0;padding-right:0;scroll-padding:0}}

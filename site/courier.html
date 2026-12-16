@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Courier desk | ONE OF A KIND × World Wings Fly Trading</title><meta name="robots" content="noindex">
+<style>
+:root{--bg:#F5F1E8;--gold:#C73A1F;--t:#16130F;--m:#6B6458;--line:#E4DDCE}*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--t);background:var(--bg);min-height:100vh}
+main{max-width:860px;margin:0 auto;padding:24px 16px 60px}h1{font-weight:700;letter-spacing:.2em;font-size:20px;text-align:center;margin:0}
+.sub{text-align:center;color:var(--gold);letter-spacing:.2em;font-size:10px;margin:4px 0 20px;font-weight:700}
+.glass{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px rgba(22,19,15,.05)}
+input,select{padding:10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--t);font-size:15px;margin:3px 0;max-width:100%}
+button{padding:10px 16px;border-radius:999px;border:0;background:var(--gold);color:#fff;font-weight:700;cursor:pointer;margin:3px 2px;min-height:44px}button.g{background:#EDE6D6;color:var(--t)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}.mute{color:var(--m);font-size:13px}
+#label{display:none}
+@media print{body *{visibility:hidden}#label,#label *{visibility:visible}#label{display:block;position:absolute;left:0;top:0;color:#000;background:#fff;width:100mm;padding:6mm}}
+</style><link rel="manifest" href="manifest-seller.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-seller-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Seller Central">
+<script src="assets/pwa-install.js" defer></script>
+</head><body><main>
+<h1>COURIER DESK</h1><div class="sub">WORLD WINGS FLY TRADING · OFFICIAL LOGISTICS PARTNER</div>
+<div class="glass" id="auth"><b>Sign in (admin or seller)</b><br>
+<input id="em" type="email" placeholder="Email"> <input id="pw" type="password" placeholder="Password"> <button id="in">Sign in</button> <span id="msg" class="mute"></span></div>
+<div id="app" style="display:none">
+ <div class="glass"><b>Parcels to ship</b> <button class="g" id="reload">Refresh</button><div id="list"></div></div>
+ <div class="glass"><b>Add a scan event</b> <span class="mute">(admin only)</span><br>
+  <input id="ec" placeholder="WWF-XXXXXXXXXX" style="text-transform:uppercase">
+  <select id="es"><option value="picked_up">Picked up</option><option value="in_transit">In transit</option><option value="arrived_hub">Arrived at hub</option><option value="out_for_delivery">Out for delivery</option><option value="delivered">Delivered</option><option value="delivery_failed">Delivery failed</option><option value="returned">Returned</option></select>
+  <input id="ep" placeholder="Place (city / hub)"> <input id="en" placeholder="Note (optional)"> <button id="ea">Add event</button></div>
+</div>
+<div id="label"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+if(!window.supabase){var m0=document.getElementById('msg');if(m0)m0.textContent='Sign-in could not load. Check your connection and reload the page.';}else{
+var sb=supabase.createClient('https://hrhscamynscrkyfqalhd.supabase.co','sb_publishable_tKxisgo5edQH2XMMHwY-5Q_Qahq76O8');
+var $=function(i){return document.getElementById(i)};var partners=[];
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+$('in').onclick=async function(){var r=await sb.auth.signInWithPassword({email:$('em').value,password:$('pw').value});if(r.error){$('msg').textContent=r.error.message;return}start()};
+async function start(){var s=(await sb.auth.getSession()).data.session;if(!s)return;$('auth').style.display='none';$('app').style.display='block';
+ partners=(await sb.from('courier_partners').select('code,name').eq('active',true)).data||[];load()}
+async function load(){var r=await sb.rpc('shipping_labels');var el=$('list');if(r.error){el.innerHTML='<p class="mute">'+esc(r.error.message)+'</p>';return}
+ var opts='<option value="">Courier partner…</option>'+partners.map(function(p){return '<option value="'+esc(p.code)+'">'+esc(p.name)+'</option>'}).join('');
+ el.innerHTML=(r.data||[]).map(function(x){return '<div class="row" data-id="'+x.id+'"><div><b>'+esc(x.title)+'</b><div class="mute">'+esc(x.ref)+' · '+esc(x.name)+', '+esc(x.city)+(x.cod_total?' · COD Rs '+x.cod_total:'')+'</div></div><div><select class="pt">'+opts+'</select> <input class="pn" placeholder="Partner tracking no." size="14"> <button class="rg">Create WWF code + label</button></div></div>'}).join('')||'<p class="mute">Nothing waiting.</p>';
+ el.querySelectorAll('.rg').forEach(function(b){b.onclick=async function(){var row=b.closest('.row'),id=+row.dataset.id,item=(r.data||[]).filter(function(z){return z.id===id})[0];
+  var pt=row.querySelector('.pt').value,pn=row.querySelector('.pn').value;
+  var g=await sb.rpc('wwf_register',{lid:id,p_partner:pt||null,p_partner_tracking:pn||null});if(g.error){alert(g.error.message);return}
+  {await sb.rpc('ship_line',{lid:id,p_courier:(partners.filter(function(p){return p.code===pt})[0]||{}).name||'World Wings Fly',p_tracking:g.data}).then(function(){},function(){})}
+  label(g.data,item)}})}
+function label(code,x){var url=location.origin+'/track.html?c='+code;var q=qrcode(0,'M');q.addData(url);q.make();
+ $('label').innerHTML='<div style="font-size:11px;letter-spacing:.3em">ONE OF A KIND × WORLD WINGS FLY TRADING</div><div style="font-size:22px;font-weight:700;margin:6px 0">'+esc(code)+'</div><div style="width:42mm">'+q.createSvgTag({cellSize:4,margin:0,scalable:true})+'</div><div style="margin-top:6px"><b>To:</b> '+esc(x.name)+'<br>'+esc(x.line)+', '+esc(x.city)+' '+esc(x.zip||'')+'<br>'+esc(x.phone||'')+(x.cod_total?'<br><b>COD: Rs '+esc(x.cod_total)+'</b>':'')+'</div><div style="font-size:10px;margin-top:6px">Scan to track · '+esc(location.host)+'/track.html</div>';
+ setTimeout(function(){window.print()},200)}
+$('ea').onclick=async function(){var r=await sb.rpc('wwf_add_event',{p_code:$('ec').value,p_status:$('es').value,p_note:$('en').value||null,p_place:$('ep').value||null});alert(r.error?r.error.message:'Event added')};
+$('reload').onclick=load;start();
+
+}
+</script></body></html>

@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /server-admin.html
+Disallow: /cloud-orders.html
+Disallow: /measurements.html
+Disallow: /wallet.html
+Disallow: /kyc.html
+Disallow: /account.html
+Disallow: /orders.html
+Disallow: /inbox.html
+Disallow: /checkout.html
+Disallow: /saved.html
+Disallow: /view.html
+Disallow: /item.html
+
+Sitemap: https://oneofakindretro.com/sitemap.xml

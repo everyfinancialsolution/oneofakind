@@ -1,0 +1,29 @@
+{
+ "id": "/",
+ "name": "ONE OF A KIND",
+ "short_name": "OOAK",
+ "description": "Secondhand fashion marketplace. Buy and sell pre-loved clothes, vintage pieces, and gems. One of each, never restocked.",
+ "lang": "en",
+ "dir": "ltr",
+ "start_url": "/index.html?source=pwa",
+ "scope": "/",
+ "display": "standalone",
+ "display_override": ["standalone", "minimal-ui"],
+ "orientation": "portrait",
+ "background_color": "#16130F",
+ "theme_color": "#16130F",
+ "categories": ["shopping", "lifestyle", "fashion"],
+ "prefer_related_applications": false,
+ "icons": [
+  {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+ ],
+ "shortcuts": [
+  {"name": "Shop All", "short_name": "Shop", "url": "/shop.html?source=pwa"},
+  {"name": "Sell Now", "short_name": "Sell", "url": "/sell.html?source=pwa"},
+  {"name": "Saved Items", "short_name": "Saved", "url": "/saved.html?source=pwa"},
+  {"name": "My Orders", "short_name": "Orders", "url": "/orders.html?source=pwa"}
+ ],
+ "handle_links": "not-preferred",
+ "launch_handler": {"client_mode": "navigate-existing"}
+}
