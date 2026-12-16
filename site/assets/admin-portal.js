@@ -8,11 +8,14 @@
  add("Sellers",[["sellers","All sellers"],["invites","Invitations"]]);
  add("Outreach",[["mail","Emails"],["subs","Subscribers"]],"Catalogue");
  add("Tools",[["tools","Warehouse and finance"]],"Money");
- Object.assign(SAI,{approvals:"M9 12l2 2 4-4M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6z",sellers:"M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6",invites:"M3 6h18v12H3zM3 7l9 6 9-6",mail:"M4 4h16v12H8l-4 4zM8 9h8M8 12h5",subs:"M16 11a4 4 0 1 0-8 0M4 21c0-4 4-6 8-6s8 2 8 6M19 8v4M21 10h-4",tools:"M14 7a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-2-2z"});
- Object.assign(SAT,{approvals:"Listings, seller applications, ID checks and cash outs waiting for you.",sellers:"Every shop, with WhatsApp and email contact.",
+ add("Customers",[["customers","All customers"]],"Sellers");
+ add("Money",[["checks","Money checks"]]);
+ add("Settings",[["audit","Audit trail"]]);
+ Object.assign(SAI,{customers:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",checks:"M5 4h14v16H5zM8 9h8M8 13h8M8 17l2 2 4-4",audit:"M12 7v5l3 2M12 3a9 9 0 1 0 9 9",approvals:"M9 12l2 2 4-4M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6z",sellers:"M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6",invites:"M3 6h18v12H3zM3 7l9 6 9-6",mail:"M4 4h16v12H8l-4 4zM8 9h8M8 12h5",subs:"M16 11a4 4 0 1 0-8 0M4 21c0-4 4-6 8-6s8 2 8 6M19 8v4M21 10h-4",tools:"M14 7a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-2-2z"});
+ Object.assign(SAT,{customers:"Everyone with an account, with their orders and amount paid.",checks:"Orders and balances that need a second look. Nothing is changed here.",audit:"Who did what in admin, and when.",approvals:"Listings, seller applications, ID checks and cash outs waiting for you.",sellers:"Every shop, with WhatsApp and email contact.",
   invites:"Invite a seller by WhatsApp or email. Each invitation creates a one-use supplier code.",mail:"Write to sellers, members or subscribers, and see what was sent.",
   subs:"People who signed up for the newsletter.",tools:"Open the other admin screens."});
- const MINE={approvals:["admin_approval_queue"],sellers:["admin_sellers"],invites:["admin_invites"],mail:["admin_mail_log"],subs:["admin_subscribers"]};
+ const MINE={customers:["admin_customers_v1"],checks:["admin_money_checks_v1"],audit:["admin_audit_v1"],approvals:["admin_approval_queue"],sellers:["admin_sellers"],invites:["admin_invites"],mail:["admin_mail_log"],subs:["admin_subscribers"]};
  const redraw=()=>{if(VN=="sadmin"&&vw.open)renderView()};
  const why=e=>{const m=(e&&e.message)||String(e);return /schema cache|does not exist/i.test(m)?"Run backend/supabase-admin-portal.sql in Supabase to switch this on.":/daily_limit/.test(m)?"Daily email limit reached. Try again tomorrow.":/missing_details/.test(m)?"Fill in every field.":m};
  const load0=saLoad;
@@ -37,7 +40,17 @@
   photos:["Please improve your listing photos","Hello,\n\nPlease add clear photos in daylight (front, back, label and any flaw) to your listings. Good photos sell faster."],
   news:["New pieces this week","Hello,\n\nFresh one-of-one pieces have just landed. Have a look before they are gone."]};
 
+ const money=n=>"Rs "+Number(n||0).toLocaleString("en-PK");
+ // text a user typed must never run as a spreadsheet formula
+ const saveCsv=(name,rows)=>{const cell=v=>{let s=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(s)&&isNaN(+s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const u=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\r\n")],{type:"text/csv"})),l=document.createElement("a");l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+ const finder=label=>`<input id="ap_find" class="apfind" type="search" placeholder="${label}" aria-label="${label}">`;
+
  const page={
+  customers(l){if(!l)return "";return box(`Customers (${l.length})`,finder("Find by email")+`<div class="aprow"><button class="btn sm o" data-ap="custcsv:">Download list</button></div>`+
+   table(["Email","Joined","Orders","Paid","Last order","Type"],l.map(c=>`<tr><td><b>${e2(c.email)}</b></td><td>${day(c.created_at)}</td><td>${c.orders}</td><td>${money(c.paid)}</td><td>${day(c.last_order)}</td><td><span class="chip ${c.seller?"mint":"sz"}">${c.seller?"Seller":"Buyer"}</span></td></tr>`),"No customers yet."))},
+  checks(l){if(!l)return "";return box(`Money checks (${l.length})`,table(["What to look at","Where","Detail","Amount"],l.map(x=>`<tr><td><b>${e2(x.issue)}</b></td><td>${e2(x.ref)}</td><td>${e2(x.detail)}</td><td>${money(x.amount)}</td></tr>`),"Everything adds up. Nothing to check."))},
+  audit(l){if(!l)return "";return box(`Audit trail (${l.length})`,finder("Find by person, action or item")+`<div class="aprow"><button class="btn sm o" data-ap="auditcsv:">Download</button></div>`+
+   table(["When","Who","Action","Item","Note"],l.map(a=>`<tr><td>${a.created_at?new Date(a.created_at).toLocaleString("en-GB"):""}</td><td>${e2(a.who)}</td><td><b>${e2(a.action)}</b></td><td>${e2(a.target)}</td><td>${e2(a.note)}</td></tr>`),"Nothing recorded yet."))},
   approvals(q){if(!q)return "";const L=q.listings||[];
    const cards=L.map(l=>{const d=l.data||{},img=(d.imgs&&d.imgs[0])||d.img||"";return `<article class="apcard">${/^(https:\/\/|data:image\/)/.test(img)?`<img src="${e2(img)}" alt="" loading="lazy">`:`<div class="apnoimg">No photo</div>`}<div><b>${e2(d.t||"Untitled")}</b><p class="sub">${e2(l.shop)} · Rs ${Number(l.price||0).toLocaleString("en-PK")} · ${e2(d.c)} · ${e2(d.s)}</p><p class="apdesc">${e2(d.desc)}</p><div class="aprow"><button class="btn sm p" data-ap="ok:${l.id}">Approve</button><button class="btn sm o" data-ap="no:${l.id}">Reject</button></div></div></article>`}).join("");
    const more=[["apps","Seller applications",(q.applications||[]).length],["kyc","Identity checks",(q.kyc||[]).length],["payouts","Cash outs",(q.payouts||[]).length]];
@@ -63,6 +76,8 @@
  VIEWS.sadmin.click=async function(e,a){
   const b=e.target.closest("[data-ap]");if(!b)return click0&&click0.call(this,e,a);
   const s=b.dataset.ap,i=s.indexOf(":"),act=s.slice(0,i),id=s.slice(i+1);if(b.disabled)return;
+  if(act=="custcsv")return saveCsv("customers.csv",[["Email","Joined","Orders","Paid PKR","Last order","Seller"],...((SA.d&&SA.d.v)||[]).map(c=>[c.email,c.created_at,c.orders,c.paid,c.last_order,c.seller?"yes":"no"])]);
+  if(act=="auditcsv")return saveCsv("audit-trail.csv",[["When","Who","Action","Item","Note"],...((SA.d&&SA.d.v)||[]).map(a=>[a.created_at,a.who,a.action,a.target,a.note])]);
   if(act=="mailto"){AP.to=id;return go("mail")}
   if(act=="newsto"){go("mail");setTimeout(()=>{const x=$("ml_aud");if(x)x.value="subscribers"},900);return}
   if(act=="copy")return navigator.clipboard.writeText(id).then(()=>toast("Code copied"),()=>toast("Copy blocked. Select the code instead."));
