@@ -10,7 +10,8 @@
     club: ["Private Club card", "PRIVATE CLUB"],
     loyalty: ["Loyalty card", "LOYALTY CARD"],
     invite: ["Invitation card", "YOU ARE INVITED"],
-    edition: ["Limited edition card", "LIMITED EDITION"]
+    edition: ["Limited edition card", "LIMITED EDITION"],
+    appointment: ["Appointment invitation card", "YOUR APPOINTMENT"]
   };
   /* bg colours, text, foil */
   const DESIGNS = {
@@ -89,11 +90,12 @@
     }
 
     g.fillStyle = foil; g.font = `700 16px ${FB}`;
-    spaced(g, "CARD NUMBER", 66, 542, 3);
-    spaced(g, card.type === "invite" ? "DATE" : "VALID UNTIL", W - 66, 542, 3, true);
+    const visit = card.type === "appointment";
+    spaced(g, visit ? "REFERENCE" : "CARD NUMBER", 66, 542, 3);
+    spaced(g, visit ? "DATE AND TIME" : card.type === "invite" ? "DATE" : "VALID UNTIL", W - 66, 542, 3, true);
     g.fillStyle = ink; g.font = `600 32px ${FB}`;
     spaced(g, card.number, 66, 582, 3);
-    spaced(g, card.valid || "No end date", W - 66, 582, 1, true);
+    spaced(g, card.valid || (visit ? "To be confirmed" : "No end date"), W - 66, 582, 1, true);
     g.restore();
   }
 

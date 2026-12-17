@@ -16,7 +16,7 @@
     <form class="cd-form" id="form" onsubmit="return false">
       <label>Card type<select id="type"></select></label>
       <label>Name<input id="name" maxlength="40" placeholder="Ayesha Khan"></label>
-      <label>Line under the name<input id="line" maxlength="60" placeholder="Founding member since 2026"></label>
+      <label><span id="lineL">Line under the name</span><input id="line" maxlength="60" placeholder="Founding member since 2026"></label>
       <label><span id="validL">Valid until</span><input id="valid" maxlength="24" placeholder="December 2027"></label>
       <label id="stampsL">Stamps filled<input id="stamps" type="number" min="0" max="10" value="0"></label>
       <fieldset><legend>Design</legend><div class="cd-sw" id="designs"></div></fieldset>
@@ -46,7 +46,11 @@
   const card = (name, number) => ({ type: $("type").value, design, name, number, line: $("line").value.trim(), valid: $("valid").value.trim(), stamps: Math.max(0, Math.min(10, +$("stamps").value || 0)) });
   const show = () => {
     $("stampsL").hidden = $("type").value !== "loyalty";
-    $("validL").textContent = $("type").value === "invite" ? "Date of the event" : "Valid until";
+    const t = $("type").value, visit = t === "appointment";
+    $("validL").textContent = visit ? "Date and time" : t === "invite" ? "Date of the event" : "Valid until";
+    $("valid").placeholder = visit ? "12 January, 4:00 pm" : "December 2027";
+    $("lineL").textContent = visit ? "Place or purpose" : "Line under the name";
+    $("line").placeholder = visit ? "Private viewing, Flagship Store, Lahore" : "Founding member since 2026";
     C.draw($("card"), card($("name").value, serial));
   };
   const save = (canvas, name) => window.OOKSAVE.image(canvas, `ook-${$("type").value}-${(name || "card").trim()}`);
