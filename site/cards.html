@@ -25,7 +25,8 @@
     <section class="cd-view">
       <div class="cd-tilt" id="tilt"><canvas id="card" role="img" aria-label="Card preview"></canvas></div>
       <div class="cd-btns">
-        <button type="button" class="btn p" id="download">Download card</button>
+        <button type="button" class="btn p" id="download">Save as image</button>
+        <button type="button" class="btn p" id="pdf">Save as PDF</button>
         <button type="button" class="btn" id="make">Make all names</button>
         <button type="button" class="btn" id="print">Print</button>
       </div>
@@ -33,6 +34,7 @@
     </section>
   </div>
 </main>
+<script src="assets/savecard.js"></script>
 <script src="assets/cards.js"></script>
 <script src="assets/appmenu.js" defer></script>
 <script>
@@ -47,13 +49,7 @@
     $("validL").textContent = $("type").value === "invite" ? "Date of the event" : "Valid until";
     C.draw($("card"), card($("name").value, serial));
   };
-  const save = (canvas, name) => canvas.toBlob(blob => {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `ook-${$("type").value}-${(name || "card").trim().replace(/[^\p{L}\p{N}]+/gu, "-")}.png`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  });
+  const save = (canvas, name) => window.OOKSAVE.image(canvas, `ook-${$("type").value}-${(name || "card").trim()}`);
   $("form").addEventListener("input", show);
   $("designs").addEventListener("click", e => {
     const b = e.target.closest("[data-d]");
@@ -62,7 +58,12 @@
     $("designs").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
     show();
   });
+  const file = name => `ook-${$("type").value}-${(name || "card").trim()}`;
   $("download").addEventListener("click", () => save($("card"), $("name").value));
+  $("pdf").addEventListener("click", () => {
+    const all = [...$("sheet").querySelectorAll("canvas")];
+    window.OOKSAVE.pdf(all.length ? all : [$("card")], 85.6, 54, file(all.length ? "all" : $("name").value));
+  });
   $("make").addEventListener("click", () => {
     const names = $("many").value.split("\n").map(n => n.trim()).filter(Boolean).slice(0, 100);
     $("sheet").innerHTML = names.length ? "" : "<p>Type one name on each line first.</p>";

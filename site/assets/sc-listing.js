@@ -32,6 +32,8 @@
     <label class="f"><span>Category (where it appears in the shop)</span><select id="a_c">${opt(CATS)}</select></label>
     <label class="f"><span>Title</span><input id="a_t" maxlength="120" required placeholder="Washed denim trucker jacket"></label>
     <label class="f"><span>Price in rupees</span><input id="a_p" type="number" min="100" max="5000000" required inputmode="numeric"></label>
+    <label class="f"><span>Brand new price in rupees (optional)</span><input id="a_bnp" type="number" min="100" max="20000000" inputmode="numeric" placeholder="Real current price of the same item new"></label>
+    <label class="f"><span>Listed price in rupees (optional)</span><input id="a_lpr" type="number" min="100" max="20000000" inputmode="numeric" placeholder="Between the new price and your price"></label>
     <div id="a_cloth">
       <label class="f"><span>For</span><select id="a_g">${opt(["Women", "Men", "Kids", "Unisex"])}</select></label>
       <label class="f"><span>Item type</span><select id="a_ty"></select></label>
@@ -61,6 +63,7 @@
     <label class="f"><span>City</span><input id="a_city" list="a_ctl" maxlength="40" placeholder="Where the item is"></label>${dl("a_ctl", CITIES)}
     <label class="f"><span>Description and measurements</span><textarea id="a_d" rows="4" maxlength="1500" required placeholder="Fabric, fit, chest, length, anything a buyer should know"></textarea></label>
     <label class="f"><span>Flaws (leave empty if none)</span><input id="a_f" maxlength="300"></label>
+    ${window.SCCTX && window.SCCTX.prof && window.SCCTX.prof.is_admin ? `<label class="f"><span>Supplier code (private, printed on the label)</span><input id="a_sup" maxlength="30" placeholder="SUP-014"></label>` : ""}
     <label class="f"><span>YouTube video (optional link or id)</span><input id="a_v" maxlength="120" placeholder="https://youtu.be/..."></label>
     <button class="btn p">Send for approval</button><p class="sub" id="a_err" role="alert" style="color:#C73A1F"></p></form>`;
 
@@ -95,6 +98,10 @@
     const grade = /^(Cream Quality|Grade [ABC])$/.test(cat) ? cat : "";
     const base = { k: cat, c: v("a_q"), desc: v("a_d"), flaw: v("a_f"), shop: C.prof.shop_name || "", p: price / 280, pr: { PK: price }, at: Date.now() };
     if (grade) base.gr = grade;
+    const bnp = Math.round(+v("a_bnp")), lpr = Math.round(+v("a_lpr"));
+    if (bnp && !(bnp > price)) return fail("The brand new price must be higher than your price.");
+    if (bnp) base.bnp = bnp;
+    if (bnp && lpr > price && lpr < bnp) base.lpr = lpr;
     if (v("a_city")) base.city = v("a_city");
     if (vid) base.vid = vid;
     if (kind === "cloth") Object.assign(base, { g: $("a_g").value, ty: v("a_ty"), s: v("a_s"), b: v("a_b"), mat: v("a_mat"), col: v("a_col"), era: v("a_era") });
@@ -102,6 +109,7 @@
     if (kind === "ws") Object.assign(base, { g: v("a_wg") || "Unisex", s: "Mixed", b: "Mixed", city: v("a_wc") || base.city, ws: { q: +v("a_wq"), u: v("a_wu"), m: v("a_wm"), g: [+v("a_w1") || 0, +v("a_w2") || 0, +v("a_w3") || 0] } });
     Object.keys(base).forEach(k => { if (base[k] === "" || base[k] === undefined) delete base[k]; });
     btn.disabled = true;
+    const supplier = $("a_sup") ? $("a_sup").value.trim() : "";
     let done = 0;
     const made = [];
     try {
@@ -109,7 +117,7 @@
         for (const f of files) {
           btn.textContent = `Uploading ${done + 1} of ${files.length}…`;
           const data = { ...base, t: files.length > 1 ? `${title} ${done + 1}` : title, img: await C.upload(f) };
-          const r = await C.sb.from("listings").insert({ shop: C.prof.shop_name, price, status: "live", data }).select("id,price,data").single();
+          const r = await C.sb.from("listings").insert({ shop: C.prof.shop_name, price, status: "live", data }).select("id,shop,price,data").single();
           if (r.error) throw r.error;
           made.push(r.data); done++;
         }
@@ -117,12 +125,15 @@
         const urls = [];
         for (const f of files) { btn.textContent = `Uploading photo ${urls.length + 1} of ${files.length}…`; urls.push(await C.upload(f)); }
         const data = { ...base, t: title, img: urls[0] }; if (urls.length > 1) data.imgs = urls;
-        const r = await C.sb.from("listings").insert({ shop: C.prof.shop_name, price, status: "live", data }).select("id,price,data").single();
+        const r = await C.sb.from("listings").insert({ shop: C.prof.shop_name, price, status: "live", data }).select("id,shop,price,data").single();
         if (r.error) throw r.error;
         made.push(r.data); done = 1;
       }
       C.say(`${done} listing(s) sent.`); await C.reload();
-      if (window.OOKLABEL) window.OOKLABEL.show(made).catch(() => C.say("Listed. Print the label from Inventory."));
+      if (window.OOKLABEL) (async () => {
+        for (const m of made) if (supplier) { const r = await C.sb.rpc("item_supplier_set", { p_listing: m.id, p_code: supplier }); if (r.error) C.say("Listed, but the supplier code was not saved."); }
+        await window.OOKLABEL.show(made, null, null, await window.OOKLABEL.suppliers(C.sb));
+      })().catch(() => C.say("Listed. Print the label from Inventory."));
     } catch (x) {
       fail(`${done} sent. ${x.message || "The rest did not upload."}`);
       btn.disabled = false; btn.textContent = "Send for approval";

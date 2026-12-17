@@ -289,7 +289,7 @@
   async function act(kind, id) {
     const run = async p => { const r = await p; if (r.error) throw r.error; if (r.data === false) throw new Error("That item has already changed."); };
     const l = sb.from("listings");
-    if (kind === "tag") return window.OOKLABEL.show([D.listings.find(x => x.id == id)]);
+    if (kind === "tag") return window.OOKLABEL.show([{ ...D.listings.find(x => x.id == id), shop: prof.shop_name }], null, null, await window.OOKLABEL.suppliers(sb));
     if (kind === "price") {
       const v = ask("New price in rupees (100 to 5,000,000):"); if (!v) return;
       const n = Math.round(+v); if (!(n >= 100 && n <= 5000000)) return say("Enter a price between Rs 100 and Rs 5,000,000.");

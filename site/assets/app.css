@@ -1404,3 +1404,9 @@ body .ookbar .btn.o{color:var(--ink);border-color:var(--line);background:#fff}
 .stl>*{flex:1 1 calc(50% - 5px);min-width:0}
 @media (min-width:600px){.stl>*{flex-basis:calc(33.333% - 7px)}}
 @media (min-width:821px){.stl>*{flex-basis:calc(20% - 8px)}.qrow{gap:8px;justify-content:space-between}}
+
+.was{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;line-height:1.35;margin:6px 0 0;color:#6b6459}
+.was .lst{color:var(--ink,#16130F)}
+.was b{color:#C73A1F;width:100%}
+.pc .was{font-size:14px;margin-top:10px}
+.wasn{margin:4px 0 0;font-size:12px}

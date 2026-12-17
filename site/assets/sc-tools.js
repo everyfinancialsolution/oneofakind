@@ -49,7 +49,7 @@
       const { sb, uid, prof, root, esc, rs, say, panel, empty, must, ask, reload } = c;
       let editing = null;
       const admin = !!prof.is_admin, pick = new Set();
-      let meta = {}, moves = [], trail = [], returns = [], ctl = null, counted = [];
+      let meta = {}, moves = [], trail = [], returns = [], ctl = null, counted = [], supOf = () => "";
       let items = [], places = [], stock = [], find = new URLSearchParams(location.search).get("item") || "", filter = "all", made = "";
       const place = id => places.find(p => p.id === id) || { code: "?", name: "?" };
       const held = id => stock.find(s => s.listing_id === id);
@@ -59,9 +59,9 @@
       const shown = () => {
         const q = find.trim().toLowerCase(), num = (q.match(/(?:item=|ooak-)?0*(\d+)$/) || [])[1];
         return items.filter(l => (filter === "all" || (filter === "warehouse" ? held(l.id) : l.status === filter)) &&
-          (!q || (num && +num === l.id) || `${(l.data || {}).t} ${(l.data || {}).b} ${l.shop} ${spot(l.id)} ${(meta[l.id] || {}).sku || ""} ${(meta[l.id] || {}).barcode || ""}`.toLowerCase().includes(q)));
+          (!q || (num && +num === l.id) || `${(l.data || {}).t} ${(l.data || {}).b} ${l.shop} ${spot(l.id)} ${(meta[l.id] || {}).sku || ""} ${(meta[l.id] || {}).barcode || ""} ${supOf(l.id)}`.toLowerCase().includes(q)));
       };
-      const label = l => window.OOKLABEL.html(l, spot(l.id), qr(window.OOKLABEL.url(l.id)), (meta[l.id] || {}).sku);
+      const label = l => window.OOKLABEL.html(l, spot(l.id), qr(window.OOKLABEL.url(l.id)), (meta[l.id] || {}).sku, supOf(l.id));
 
       const list = () => {
         const rows = shown();
@@ -76,6 +76,7 @@
         const d = editing.data || {};
         return `<form class="card" id="scedit"><h3>Edit ${sku(editing.id)}</h3>
           ${field("e_t", "Title", d.t, 'maxlength="120" required')}${field("e_p", "Price in rupees", editing.price, 'type="number" min="100" max="5000000" required')}
+          ${field("e_bn", "Brand new price in rupees (optional, real price only)", d.bnp || "", 'type="number" min="100" max="20000000"')}${field("e_lp", "Listed price in rupees (optional)", d.lpr || "", 'type="number" min="100" max="20000000"')}
           ${field("e_b", "Brand", d.b, 'maxlength="60"')}<label class="f"><span>Category</span><select id="e_k">${opts(c.CATS, d.k)}</select></label>
           <label class="f"><span>Condition</span><select id="e_c">${opts(["Excellent", "Great", "Good", "Fair"], d.c)}</select></label>
           <label class="f"><span>For</span><select id="e_g">${opts(["Women", "Men", "Unisex", "Kids"], d.g)}</select></label>
@@ -94,6 +95,7 @@
             ${field("k_s", "Your SKU", m.sku || "", 'maxlength="40" placeholder="TEE-BLK-M"')}${field("k_b", "Barcode (EAN, UPC or your own)", m.barcode || "", 'maxlength="40" inputmode="numeric" placeholder="Scan or type"')}
             ${field("k_q", "Quantity on hand", m.qty == null ? 1 : m.qty, 'type="number" min="0" max="100000" required')}${field("k_c", "Cost price in rupees (private)", m.cost == null ? "" : m.cost, 'type="number" min="0" max="5000000"')}
             ${admin ? `<label class="f"><span>Owner of the stock</span><select id="k_o"><option value="seller"${m.ownership !== "platform" ? " selected" : ""}>Seller</option><option value="platform"${m.ownership === "platform" ? " selected" : ""}>Platform (ONE OF A KIND)</option></select></label>` : ""}
+            ${admin ? field("k_v", "Supplier code (private)", supOf(ctl), 'maxlength="30" placeholder="SUP-014"') : ""}
             ${field("k_n", "Note for the history", "", 'maxlength="200" placeholder="Why did this change?"')}
             <div class="cta"><button class="btn p">Save</button><button type="button" class="btn" data-a="ctlcancel">Cancel</button></div></form>`; },
         moves: () => panel(`Stock history (${moves.length})`, moves.length ? moves.map(m => `<div class="scrow"><div class="scinfo"><b>${m.kind} ${m.qty_delta > 0 ? "+" : ""}${m.qty_delta}</b><span class="sub">${sku(m.listing_id)} · ${day(m.created_at)}${m.note ? " · " + esc(m.note) : ""}</span></div></div>`).join("") : empty("No stock changes recorded yet. Save stock details on an item to start the history."))
@@ -106,7 +108,7 @@
         count: () => `<form class="card" id="sccount"><h3>Stock count</h3><p class="sub">Enter what you counted. Differences are recorded in the history.</p>${items.filter(l => l.status !== "sold").map(l => `<label class="f"><span>${esc((l.data || {}).t || sku(l.id))} · ${(meta[l.id] || {}).sku ? esc(meta[l.id].sku) + " · " : ""}${sku(l.id)} (system: ${(meta[l.id] || {}).qty == null ? 1 : meta[l.id].qty})</span><input data-cnt="${l.id}" type="number" min="0" max="100000" placeholder="Not counted"></label>`).join("")}<div class="cta"><button class="btn p">Save count</button></div></form>`
           + (counted.length ? panel("Differences found", counted.map(x => `<div class="scrow"><div class="scinfo"><b>${sku(x.listing_id)}</b><span class="sub">Expected ${x.expected}, counted ${x.counted}</span></div></div>`).join("")) : ""),
         stock: () => stats([["Items", items.length], ["Live", items.filter(l => l.status === "live").length], ["In warehouse", stock.filter(s => s.status !== "shipped" && s.status !== "returned").length], ["Unsold value", rs(items.filter(l => l.status !== "sold").reduce((a, l) => a + l.price, 0))]])
-          + `<section class="card"><div class="scbar"><input id="i_q" type="search" placeholder="Search, or scan a label" value="${esc(find)}"><select id="i_f">${["all", "live", "pending", "rejected", "hidden", "sold", "warehouse"].map(f => `<option${f === filter ? " selected" : ""}>${f}</option>`).join("")}</select></div>
+          + `<section class="card"><div class="scbar"><input id="i_q" type="search" placeholder="Search item, SKU, supplier" value="${esc(find)}"><button class="btn sm p" data-a="scan">Scan QR</button><select id="i_f">${["all", "live", "pending", "rejected", "hidden", "sold", "warehouse"].map(f => `<option${f === filter ? " selected" : ""}>${f}</option>`).join("")}</select></div>
             <div class="scacts" style="margin:10px 0"><button class="btn sm" data-a="all">Select all shown</button><button class="btn sm p" data-a="labels">Print selected labels</button><button class="btn sm" data-a="csv">Export CSV</button></div><div id="i_list">${list()}</div></section>`,
         receive: () => `<form class="card" id="scin"><h3>Receive a piece</h3><label class="f"><span>Item code or listing number</span><input id="w_l" required placeholder="OOAK-000123"><small>A handheld scanner can type it for you.</small></label>
             <label class="f"><span>Location</span><select id="w_p" required>${places.filter(p => p.active).map(p => `<option value="${p.id}">${esc(p.code)} · ${esc(p.name)}, ${esc(p.city)}</option>`).join("")}</select></label><label class="f"><span>Shelf or bin</span><input id="w_s" maxlength="20" placeholder="A-03"></label><button class="btn p">Add to warehouse</button></form>`
@@ -151,6 +153,7 @@
           items = must(a); places = must(p); stock = must(s);
           const [mm, mv] = await Promise.all([sb.from("inventory_meta").select("listing_id,sku,barcode,ownership,cost,qty,reserved,received_at").limit(2000), sb.from("inventory_movements").select("listing_id,kind,qty_delta,note,created_at").order("id", { ascending: false }).limit(200)]);
           meta = {}; (mm.data || []).forEach(x => (meta[x.listing_id] = x)); moves = mv.data || [];
+          supOf = await window.OOKLABEL.suppliers(sb);
           const wh = await sb.from("warehouse_history").select("listing_id,from_location,to_location,from_shelf,to_shelf,from_status,to_status,changed_at").order("id", { ascending: false }).limit(200);
           trail = wh.data || [];
           const rt = await sb.from("inventory_returns").select("id,listing_id,title,reason,status,inspection,opened_at").order("id", { ascending: false }).limit(200);
@@ -175,8 +178,18 @@
             return;
           }
           if (kind === "agecsv") return csv("inventory-ageing.csv", [["Code", "SKU", "Title", "Days", "Price PKR"], ...items.filter(l => l.status !== "sold").map(l => [sku(l.id), (meta[l.id] || {}).sku || "", (l.data || {}).t, Math.floor((Date.now() - since(l)) / 864e5), l.price])]);
-          if (kind === "label") return print(`<div class="lblgrid">${label(items.find(l => l.id === +id))}</div>`, "A4");
-          if (kind === "labels") return pick.size ? window.OOKLABEL.print(items.filter(l => pick.has(l.id)).map(label).join("")) : say("Tick the items first.");
+          if (kind === "label") return window.OOKLABEL.show([items.find(l => l.id === +id)], spot, i => (meta[i] || {}).sku, supOf);
+          if (kind === "scan") {
+            const text = await window.OOKSCAN.scan();
+            if (!text) return;
+            const m = text.match(/(?:item=|OOAK-)0*(\d+)/i), code = text.trim().toLowerCase();
+            const hit = items.find(l => m ? l.id === +m[1] : [(meta[l.id] || {}).sku, (meta[l.id] || {}).barcode].some(v => v && String(v).toLowerCase() === code));
+            find = hit ? sku(hit.id) : text.trim(); filter = "all"; self.draw();
+            const s = hit && held(hit.id);
+            return window.OOKSCAN.show(hit && { title: (hit.data || {}).t || "Untitled", code: sku(hit.id), price: rs(hit.price), status: s ? s.status : hit.status },
+              s ? `${place(s.location_id).name} (${place(s.location_id).code}) ${s.shelf || ""}` : "");
+          }
+          if (kind === "labels") return pick.size ? window.OOKLABEL.show(items.filter(l => pick.has(l.id)), spot, i => (meta[i] || {}).sku, supOf) : say("Tick the items first.");
           if (kind === "all") { shown().forEach(l => pick.add(l.id)); return self.draw(); }
           if (kind === "csv") return csv("inventory.csv", [["Code", "Title", "Brand", "Size", "Shop", "Price PKR", "Status", "Location"], ...shown().map(l => [sku(l.id), l.data.t, l.data.b, l.data.s, l.shop, l.price, l.status, spot(l.id)])]);
           if (kind === "qrprint") return window.OOKLABEL.print(made);
@@ -200,6 +213,7 @@
           if (e.target.id === "scctl") {
             const r = await sb.rpc("inv_save_meta", { p_listing: ctl, p_sku: v("k_s"), p_barcode: v("k_b"), p_ownership: admin ? v("k_o") : "seller", p_cost: v("k_c") === "" ? null : Math.round(+v("k_c")), p_qty: Math.round(+v("k_q")), p_note: v("k_n") });
             if (r.error) return say(r.error.code === "23505" ? "That SKU or barcode is already used on another item." : /bad_qty/.test(r.error.message) ? "Quantity must be 0 or more." : /not_allowed|platform_admin_only/.test(r.error.message) ? "You cannot change this item." : r.error.message);
+            if (admin && v("k_v") !== supOf(ctl)) must(await sb.rpc("item_supplier_set", { p_listing: ctl, p_code: v("k_v") }));
             say("Saved."); self.tab = "stock"; return reload();
           }
           if (e.target.id === "sccount") {
@@ -219,7 +233,7 @@
             if (files.length > 8) return say("Choose up to 8 photos.");
             button.disabled = true;
             try {
-              const d = { t: v("e_t"), b: v("e_b"), k: v("e_k"), c: v("e_c"), g: v("e_g"), s: v("e_s"), desc: v("e_d"), flaw: v("e_f"), p: price / 280, pr: { PK: price } };
+              const d = { t: v("e_t"), b: v("e_b"), k: v("e_k"), c: v("e_c"), g: v("e_g"), s: v("e_s"), desc: v("e_d"), flaw: v("e_f"), p: price / 280, pr: { PK: price }, bnp: Math.round(+v("e_bn")) || 0, lpr: Math.round(+v("e_lp")) || 0 };
               const urls = [];
               for (const f of files) { button.textContent = `Uploading photo ${urls.length + 1} of ${files.length}…`; urls.push(await c.upload(f)); }
               if (urls.length) { d.img = urls[0]; d.imgs = urls; }
