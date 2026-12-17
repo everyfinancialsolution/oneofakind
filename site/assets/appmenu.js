@@ -41,12 +41,12 @@
 .apm-g:last-of-type{padding-bottom:22px}
 .apm svg,.apbtn svg,.apbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .apbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid #E4DDCE;background:#fff;color:#16130F;border-radius:999px;min-height:44px;padding:0 16px;font:700 14px var(--fb,system-ui);cursor:pointer}
-.apbtn.fl{position:fixed;left:16px;bottom:16px;z-index:40;background:#16130F;border-color:#16130F;color:#F5F1E8;box-shadow:0 8px 24px rgba(22,19,15,.3)}
+.apbtn.apfl{position:fixed;left:16px;bottom:16px;z-index:40;background:#16130F;border-color:#16130F;color:#F5F1E8;box-shadow:0 8px 24px rgba(22,19,15,.3)}
 .apbar{display:none}
 body.sc .pwa-nav{display:none!important}
 @media(max-width:760px){
  .apm{inset:auto 0 0 0;margin:0!important;width:100%!important;border-radius:24px 24px 0 0!important;max-height:88vh}
- .apbtn.fl{display:none}
+ .apbtn.apfl{display:none}
  .apbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:55;background:#FFFDF8;border-top:1px solid #E4DDCE;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
  .apbar a,.apbar button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;background:none;border:0;color:#6B6458!important;font:700 11px var(--fb,system-ui);text-decoration:none;cursor:pointer}
  .apbar [aria-current]{color:#C73A1F!important}
@@ -94,7 +94,7 @@ body.sc .pwa-nav{display:none!important}
     /* shop pages: Menu joins the bottom bar on phones and floats on larger screens */
     const dock = document.querySelector("nav.dock");
     if (dock) { const b = button("", "Menu"); b.querySelector("svg").setAttribute("class", "ic"); dock.appendChild(b); }
-    document.body.appendChild(button("apbtn fl", "Menu"));
+    document.body.appendChild(button("apbtn apfl", "Menu"));
   };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", build);
   else build();

@@ -103,24 +103,26 @@
     Object.keys(base).forEach(k => { if (base[k] === "" || base[k] === undefined) delete base[k]; });
     btn.disabled = true;
     let done = 0;
+    const made = [];
     try {
       if (many) {
         for (const f of files) {
           btn.textContent = `Uploading ${done + 1} of ${files.length}…`;
           const data = { ...base, t: files.length > 1 ? `${title} ${done + 1}` : title, img: await C.upload(f) };
-          const r = await C.sb.from("listings").insert({ shop: C.prof.shop_name, price, status: "live", data });
+          const r = await C.sb.from("listings").insert({ shop: C.prof.shop_name, price, status: "live", data }).select("id,price,data").single();
           if (r.error) throw r.error;
-          done++;
+          made.push(r.data); done++;
         }
       } else {
         const urls = [];
         for (const f of files) { btn.textContent = `Uploading photo ${urls.length + 1} of ${files.length}…`; urls.push(await C.upload(f)); }
         const data = { ...base, t: title, img: urls[0] }; if (urls.length > 1) data.imgs = urls;
-        const r = await C.sb.from("listings").insert({ shop: C.prof.shop_name, price, status: "live", data });
+        const r = await C.sb.from("listings").insert({ shop: C.prof.shop_name, price, status: "live", data }).select("id,price,data").single();
         if (r.error) throw r.error;
-        done = 1;
+        made.push(r.data); done = 1;
       }
       C.say(`${done} listing(s) sent.`); await C.reload();
+      if (window.OOKLABEL) window.OOKLABEL.show(made).catch(() => C.say("Listed. Print the label from Inventory."));
     } catch (x) {
       fail(`${done} sent. ${x.message || "The rest did not upload."}`);
       btn.disabled = false; btn.textContent = "Send for approval";

@@ -441,6 +441,7 @@ dialog.pm .vb{overflow:visible}
 .fi a:hover,.legal a:hover{color:var(--ink);text-decoration:underline}
 .fi button#fJoin,.fi button#fCode,.fi button#fAdm{width:auto}
 .skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--paper);padding:12px 16px;z-index:100;border-radius:0 0 12px 0}.skip:focus{left:0}
+.skip:focus:not(:focus-visible){left:-999px}
 noscript .ns{padding:16px;max-width:820px;margin:0 auto}
 .nsl{columns:2;gap:24px;padding:0 0 0 18px}
 

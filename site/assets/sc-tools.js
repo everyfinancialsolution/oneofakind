@@ -61,7 +61,7 @@
         return items.filter(l => (filter === "all" || (filter === "warehouse" ? held(l.id) : l.status === filter)) &&
           (!q || (num && +num === l.id) || `${(l.data || {}).t} ${(l.data || {}).b} ${l.shop} ${spot(l.id)} ${(meta[l.id] || {}).sku || ""} ${(meta[l.id] || {}).barcode || ""}`.toLowerCase().includes(q)));
       };
-      const label = l => `<div class="lbl">${qr(SITE + "inventory.html?item=" + l.id)}<div><b>${sku(l.id)}</b><span>${esc((l.data || {}).t)}</span><span>${rs(l.price)}${(l.data || {}).s ? " · " + esc(l.data.s) : ""}</span><span>${esc(spot(l.id))}</span></div></div>`;
+      const label = l => window.OOKLABEL.html(l, spot(l.id), qr(window.OOKLABEL.url(l.id)), (meta[l.id] || {}).sku);
 
       const list = () => {
         const rows = shown();
@@ -115,7 +115,7 @@
         places: () => panel("Locations", places.map(p => { const n = stock.filter(s => s.location_id === p.id && s.status !== "shipped" && s.status !== "returned").length; return `<div class="scrow"><div class="scinfo"><b>${esc(p.code)} · ${esc(p.name)}</b><span class="sub">${esc(p.city)} · ${n} item(s)${p.active ? "" : " · closed"}</span></div><div class="scacts"><button class="btn sm" data-a="locqr:${p.id}">Print sign</button><button class="btn sm" data-a="${p.active ? "locoff" : "locon"}:${p.id}">${p.active ? "Close" : "Reopen"}</button></div></div>`; }).join("") || empty("No locations yet."))
           + `<form class="card" id="scloc"><h3>Add a location</h3><label class="f"><span>Short code</span><input id="l_c" minlength="2" maxlength="20" required placeholder="KHI-01"></label><label class="f"><span>Name</span><input id="l_n" maxlength="60" required placeholder="Karachi Hub"></label><label class="f"><span>City</span><input id="l_y" maxlength="40" required></label><button class="btn p">Add location</button></form>`,
         qr: () => `<form class="card" id="scqr"><h3>QR code generator</h3><label class="f"><span>Text, link or code. One per line for several.</span><textarea id="q_t" rows="4" maxlength="2000" required placeholder="OOAK-000123"></textarea></label><button class="btn p">Make QR codes</button></form>`
-          + (made ? `<section class="card"><div class="lblgrid">${made}</div><div class="cta"><button class="btn p" data-a="qrprint">Print</button></div></section>` : ""),
+          + (made ? `<section class="card"><div class="tags">${made}</div><div class="cta"><button class="btn p" data-a="qrprint">Print</button></div></section>` : ""),
       };
 
       // stock checks: records that disagree with each other (nothing is changed here)
@@ -176,10 +176,10 @@
           }
           if (kind === "agecsv") return csv("inventory-ageing.csv", [["Code", "SKU", "Title", "Days", "Price PKR"], ...items.filter(l => l.status !== "sold").map(l => [sku(l.id), (meta[l.id] || {}).sku || "", (l.data || {}).t, Math.floor((Date.now() - since(l)) / 864e5), l.price])]);
           if (kind === "label") return print(`<div class="lblgrid">${label(items.find(l => l.id === +id))}</div>`, "A4");
-          if (kind === "labels") return pick.size ? print(`<div class="lblgrid">${items.filter(l => pick.has(l.id)).map(label).join("")}</div>`, "A4") : say("Tick the items first.");
+          if (kind === "labels") return pick.size ? window.OOKLABEL.print(items.filter(l => pick.has(l.id)).map(label).join("")) : say("Tick the items first.");
           if (kind === "all") { shown().forEach(l => pick.add(l.id)); return self.draw(); }
           if (kind === "csv") return csv("inventory.csv", [["Code", "Title", "Brand", "Size", "Shop", "Price PKR", "Status", "Location"], ...shown().map(l => [sku(l.id), l.data.t, l.data.b, l.data.s, l.shop, l.price, l.status, spot(l.id)])]);
-          if (kind === "qrprint") return print(`<div class="lblgrid">${made}</div>`, "A4");
+          if (kind === "qrprint") return window.OOKLABEL.print(made);
           if (kind === "locqr") { const p = place(+id); return print(`<div class="sign">${qr(p.code)}<h1>${esc(p.code)}</h1><p>${esc(p.name)}, ${esc(p.city)}</p></div>`, "A4"); }
           if (kind === "shelf") { const v = ask("New shelf or bin:"); if (v) await run(sb.from("warehouse_items").update({ shelf: v.slice(0, 20) }).eq("id", id)); return; }
           if (kind === "locoff" || kind === "locon") return run(sb.from("warehouse_locations").update({ active: kind === "locon" }).eq("id", id));

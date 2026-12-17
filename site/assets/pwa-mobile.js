@@ -88,6 +88,7 @@
 
   function showA2HSBanner() {
     if (document.querySelector('.a2hs-banner')) return;
+    if (document.querySelector('nav.dock')) return; // the shop shows its own install banner, after the cookie choice
 
     const banner = document.createElement('div');
     banner.className = 'a2hs-banner';
