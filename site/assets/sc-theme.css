@@ -51,3 +51,7 @@ body.sc .sc-action-primary .sc-action-icon svg{stroke:#fff!important}
  .scstrip>div{padding:5px 12px;gap:16px}
  body.sc .sc-hero{padding:22px 18px}
 }
+
+.sc-hero{display:flex;align-items:center;gap:20px;overflow:hidden}.sc-hero-content{flex:1 1 300px;min-width:0}
+.sc-rail{flex:0 1 420px;height:300px;min-width:0}
+@media(max-width:760px){body.sc .sc-hero{flex-direction:column;align-items:stretch}.sc-rail{flex:none;height:230px}}

@@ -2786,3 +2786,6 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-rail]");if
   m.insertAdjacentHTML("beforebegin",`<section class="w opx" id="opx"><div class="hero"><div class="gl"><span class="pb">Premium verified seller</span><h2>Off Price by Norchester</h2><p>${n?`${n} pieces live now.`:"New drops land here as Norchester lists them."} Good brands and a wide mix of clothes at lower prices. Every piece is one of a kind, with the condition shown in the photos.</p><div class="ac">${n?`<button class="btn p" data-x="seller-norchester">See the Norchester shop</button>`:""}${ext}</div></div><div class="tg"><div><b>Premium seller</b><span>Verified by our team</span></div><div><b>Many brands</b><span>Wide mix of labels and styles</span></div><div><b>Lower prices</b><span>Priced under typical resale</span></div><div><b>One of each</b><span>Once sold, it is gone</span></div></div></div></section>`);
  });
 })();
+
+/* app-style main menu on every page */
+(()=>{const s=document.createElement("script");s.src="assets/appmenu.js";s.defer=true;document.head.appendChild(s)})();

@@ -329,3 +329,6 @@
     closeMobileSheet: window.closeMobileSheet
   };
 })();
+
+/* app-style main menu on every page */
+(()=>{const s=document.createElement("script");s.src="assets/appmenu.js";s.defer=true;document.head.appendChild(s)})();
