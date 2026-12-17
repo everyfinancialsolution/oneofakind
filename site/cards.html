@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Card maker | ONE OF A KIND</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16130F">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/cards.css">
+</head>
+<body class="cd">
+<header class="cd-top"><a href="index.html" class="cd-logo"><i>1</i> ONE OF A KIND</a><a href="shop.html">Shop</a></header>
+<main class="cd-wrap">
+  <h1>Card maker</h1>
+  <p class="cd-sub">Make loyalty, invitation and membership cards. Type a name, pick a design, then download or print. Nothing you type is sent anywhere.</p>
+  <div class="cd-grid">
+    <form class="cd-form" id="form" onsubmit="return false">
+      <label>Card type<select id="type"></select></label>
+      <label>Name<input id="name" maxlength="40" placeholder="Ayesha Khan"></label>
+      <label>Line under the name<input id="line" maxlength="60" placeholder="Founding member since 2026"></label>
+      <label><span id="validL">Valid until</span><input id="valid" maxlength="24" placeholder="December 2027"></label>
+      <label id="stampsL">Stamps filled<input id="stamps" type="number" min="0" max="10" value="0"></label>
+      <fieldset><legend>Design</legend><div class="cd-sw" id="designs"></div></fieldset>
+      <label>Many cards at once (one name on each line)<textarea id="many" rows="4" placeholder="Ayesha Khan&#10;Bilal Ahmed"></textarea></label>
+    </form>
+    <section class="cd-view">
+      <div class="cd-tilt" id="tilt"><canvas id="card" role="img" aria-label="Card preview"></canvas></div>
+      <div class="cd-btns">
+        <button type="button" class="btn p" id="download">Download card</button>
+        <button type="button" class="btn" id="make">Make all names</button>
+        <button type="button" class="btn" id="print">Print</button>
+      </div>
+      <div class="cd-sheet" id="sheet" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+<script src="assets/cards.js"></script>
+<script src="assets/appmenu.js" defer></script>
+<script>
+(() => {
+  const C = window.OOKCARDS, $ = id => document.getElementById(id);
+  let design = "ink", serial = C.number();
+  $("type").innerHTML = Object.entries(C.TYPES).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("");
+  $("designs").innerHTML = Object.entries(C.DESIGNS).map(([k, v]) => `<button type="button" data-d="${k}" aria-pressed="${k === design}" style="background:linear-gradient(135deg,${v[1]},${v[2]});color:${v[3]};border-color:${v[4]}">${v[0]}</button>`).join("");
+  const card = (name, number) => ({ type: $("type").value, design, name, number, line: $("line").value.trim(), valid: $("valid").value.trim(), stamps: Math.max(0, Math.min(10, +$("stamps").value || 0)) });
+  const show = () => {
+    $("stampsL").hidden = $("type").value !== "loyalty";
+    $("validL").textContent = $("type").value === "invite" ? "Date of the event" : "Valid until";
+    C.draw($("card"), card($("name").value, serial));
+  };
+  const save = (canvas, name) => canvas.toBlob(blob => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `ook-${$("type").value}-${(name || "card").trim().replace(/[^\p{L}\p{N}]+/gu, "-")}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+  $("form").addEventListener("input", show);
+  $("designs").addEventListener("click", e => {
+    const b = e.target.closest("[data-d]");
+    if (!b) return;
+    design = b.dataset.d;
+    $("designs").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    show();
+  });
+  $("download").addEventListener("click", () => save($("card"), $("name").value));
+  $("make").addEventListener("click", () => {
+    const names = $("many").value.split("\n").map(n => n.trim()).filter(Boolean).slice(0, 100);
+    $("sheet").innerHTML = names.length ? "" : "<p>Type one name on each line first.</p>";
+    names.forEach(n => {
+      const canvas = document.createElement("canvas");
+      C.draw(canvas, card(n, C.number()));
+      canvas.title = "Click to download " + n;
+      canvas.addEventListener("click", () => save(canvas, n));
+      $("sheet").appendChild(canvas);
+    });
+  });
+  $("print").addEventListener("click", () => {
+    document.body.classList.toggle("cd-many", !!$("sheet").querySelector("canvas"));
+    print();
+  });
+  /* 3D tilt on the preview */
+  const tilt = $("tilt");
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    tilt.addEventListener("pointermove", e => {
+      const r = tilt.getBoundingClientRect();
+      $("card").style.transform = `rotateY(${((e.clientX - r.left) / r.width - .5) * 18}deg) rotateX(${(.5 - (e.clientY - r.top) / r.height) * 14}deg)`;
+    });
+    tilt.addEventListener("pointerleave", () => { $("card").style.transform = ""; });
+  }
+  show();
+  C.ready().then(show);
+})();
+</script>
+</body></html>

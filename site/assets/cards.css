@@ -1,0 +1,47 @@
+/* ONE OF A KIND: card maker and Private Club pages */
+body.cd{padding-bottom:40px}
+.cd-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px clamp(16px,4vw,40px);border-bottom:1px solid var(--line);background:#FFFDF8}
+.cd-top a{color:var(--ink);text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.cd-logo{font:800 17px var(--fd)}
+.cd-logo i{width:32px;height:32px;border-radius:50%;background:var(--tom);color:#fff;display:grid;place-items:center;font-style:normal}
+.cd-wrap{max-width:1100px;margin:0 auto;padding:24px clamp(16px,4vw,32px)}
+.cd-wrap h1{font:800 clamp(32px,6vw,54px)/1.05 var(--fd);margin:0 0 8px}
+.cd-wrap h2{font:800 clamp(24px,4vw,34px)/1.1 var(--fd);margin:44px 0 6px}
+.cd-sub{max-width:60ch;margin:0 0 20px;color:#5c554a}
+.cd-grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+.cd-form{display:grid;gap:12px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px}
+.cd-form label{display:grid;gap:5px;font-weight:700;font-size:13px}
+.cd-form [hidden]{display:none}
+.cd-form input,.cd-form select,.cd-form textarea{font:500 15px var(--fb);padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#FFFDF8;color:var(--ink);width:100%;box-sizing:border-box}
+.cd-form fieldset{border:0;padding:0;margin:0}
+.cd-form legend{font-weight:700;font-size:13px;margin-bottom:6px}
+.cd-sw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cd-sw button{min-height:44px;border:2px solid;border-radius:12px;font:700 12px var(--fb);cursor:pointer}
+.cd-sw button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+.cd-tilt{perspective:900px}
+.cd-tilt canvas,.cd-cards canvas{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 24px 44px -18px rgba(22,19,15,.45);transition:transform .15s}
+.cd-btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.cd-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.cd-sheet canvas{width:100%;height:auto;cursor:pointer;border-radius:12px}
+.cd-hero{background:radial-gradient(120% 140% at 100% 0%,#6b2012 0%,#16130F 55%);color:#F5F1E8;border-radius:24px;padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:28px;align-items:center}
+.cd-hero h1,.cd-hero .kick{color:#F5F1E8}
+.cd-hero .kick{color:#E8C27A}
+.cd-hero p{opacity:.85;max-width:46ch}
+.cd-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.cd-tier{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.cd-tier h3{font:800 22px var(--fd);margin:6px 0 0}
+.cd-tier ul{margin:0;padding-left:18px;flex:1}
+.cd-tier li{margin:4px 0}
+.cd-price{font-weight:700;color:var(--tom)}
+.cd-band{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+@media(max-width:820px){.cd-grid,.cd-hero,.cd-cards{grid-template-columns:minmax(0,1fr)}.cd-view{order:-1}}
+@media print{
+  @page{margin:10mm}
+  body.cd{padding:0;background:#fff}
+  .cd-top,.cd-wrap h1,.cd-sub,.cd-form,.cd-btns,.apbtn,nav{display:none!important}
+  .cd-wrap{padding:0;max-width:none}
+  .cd-grid{display:block}
+  .cd-tilt canvas,.cd-sheet canvas{width:85.6mm;height:54mm;box-shadow:none;transform:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact;border-radius:3mm;break-inside:avoid}
+  .cd-many .cd-tilt{display:none}
+  .cd-sheet{display:flex;flex-wrap:wrap;gap:4mm}
+}
