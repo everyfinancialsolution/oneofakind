@@ -1398,3 +1398,8 @@ body .ookbar{background:rgba(255,255,255,.92);color:var(--ink);border:1px solid 
 body .ookbar a{color:var(--tom);font-weight:600}
 body .ookbar .btn.o{color:var(--ink);border-color:var(--line);background:#fff}
 @media(max-width:820px){body .ookbar .ookbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}body .ookbar .btn{min-height:42px;width:100%;padding:0 10px}}
+/* Home page: no lone tiles in "Shop by style", and the category row spans the full width */
+.stl{display:flex;flex-wrap:wrap}
+.stl>*{flex:1 1 calc(50% - 5px);min-width:0}
+@media (min-width:600px){.stl>*{flex-basis:calc(33.333% - 7px)}}
+@media (min-width:821px){.stl>*{flex-basis:calc(20% - 8px)}.qrow{gap:8px;justify-content:space-between}}
