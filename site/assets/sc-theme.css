@@ -1,0 +1,53 @@
+/* Seller Central in the shop theme. Loaded last. Remove the <link> to go back. */
+.scstrip{background:#16130F;color:#F5F1E8;font-size:12.5px}
+.scstrip>div{max-width:1200px;margin:0 auto;display:flex;gap:20px;align-items:center;padding:7px 20px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+body.sc .scstrip a{color:#F5F1E8!important;text-decoration:none;flex:none;min-height:32px;display:inline-flex;align-items:center}
+body.sc .scstrip a.on{background:#E8C27A;color:#16130F!important;border-radius:999px;padding:0 14px;font-weight:700}
+.schd{background:#FFFBF2!important;border-bottom:3px solid #C73A1F!important}
+.schd>div{padding-top:12px!important}
+.schd-brand{flex-direction:row!important;align-items:center;gap:10px!important}
+.schd-logo{width:36px;height:36px;flex:none}
+.schd-brand b{font-family:var(--fd)!important;font-weight:800!important;font-size:19px!important;letter-spacing:-.01em!important;line-height:1.1}
+.schd-brand small{display:block;color:#6B6458!important;font-weight:700!important;letter-spacing:.2em!important}
+.schd-actions{display:flex;gap:10px;align-items:center}
+body.sc .schd .schd-add{display:inline-flex;align-items:center;gap:6px;background:#C73A1F;color:#fff!important;border-radius:999px;padding:11px 20px;font-weight:700;font-size:14px;white-space:nowrap}
+body.sc .schd .schd-add:hover{background:#A62F17}
+.schd-shop{text-transform:none!important;letter-spacing:0!important;font-weight:700;font-size:13px!important}
+.schd nav{margin-top:8px!important;gap:2px!important}
+.schd nav a{text-transform:none!important;letter-spacing:0!important;font-size:14px!important;font-weight:600!important;color:#16130F!important;padding:12px 14px!important;border-bottom-width:3px!important}
+.schd nav a[aria-current="page"]{font-weight:800!important}
+body.sc .scwrap{padding-top:20px}
+body.sc .scwrap>h1,body.sc .scwrap h1{font-family:var(--fd);font-weight:800!important;text-transform:none!important;letter-spacing:-.02em!important;font-size:30px!important}
+.scwrap>h1:after{background:#C73A1F!important;width:48px!important;height:4px!important;border-radius:4px}
+body.sc .sc-hero{background:radial-gradient(120% 140% at 100% 0%,#6b2012 0%,#16130F 55%)!important;border-radius:20px;padding:32px 36px}
+body.sc .sc-hero .sc-eyebrow{color:#E8C27A;opacity:1;font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}
+body.sc .sc-hero h1{font-size:clamp(28px,4.6vw,46px)!important;line-height:1.08;color:#F5F1E8!important}
+.sc-hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+body.sc .sc-hero .sc-hero-cta a{border-radius:999px;padding:11px 20px;font-weight:700;border:1px solid rgba(245,241,232,.45);color:#F5F1E8;text-decoration:none}
+body.sc .sc-hero .sc-hero-cta a.p{background:#C73A1F;border-color:#C73A1F;color:#fff}
+body.sc .scwrap .btn.p,body.sc .scwrap .btn.sm.p,body.sc .sc .btn.p{background:#C73A1F!important;border-color:#C73A1F!important;color:#fff!important}
+body.sc .scwrap .btn.p:hover{background:#A62F17!important}
+body.sc .scwrap .btn{border-radius:999px;font-weight:700}
+body.sc .scwrap .sctabs .btn.p{background:#16130F!important;border-color:#16130F!important;color:#F5F1E8!important}
+body.sc .scwrap .card h3,body.sc .scwrap .card h2,body.sc .sc-section-title{font-family:var(--fd);font-weight:800!important}
+body.sc .sc-section-title{font-size:22px!important;text-transform:none!important;letter-spacing:-.01em!important;color:#16130F!important}
+body.sc .scwrap .scnum{font-family:var(--fd);font-weight:800!important;color:#16130F!important}
+body.sc .scwrap .pgrid .card{border-top:4px solid #C73A1F!important}
+body.sc .scwrap .pgrid .card:nth-child(4n+2){border-top-color:#E8C27A!important}
+body.sc .scwrap .pgrid .card:nth-child(4n+3){border-top-color:#2F5D46!important}
+body.sc .scwrap .pgrid .card:nth-child(4n){border-top-color:#16130F!important}
+body.sc .sc-actions-grid .sc-action-card{border-radius:16px;background:linear-gradient(135deg,#fff,#EDE6D6)!important}
+body.sc .sc-actions-grid .sc-action-card:nth-child(3n){background:linear-gradient(135deg,#fff,#FBE4DE)!important}
+body.sc .sc-actions-grid .sc-action-card:nth-child(3n+2){background:linear-gradient(135deg,#FBE9A8,#F4D35E)!important}
+body.sc .sc-actions-grid .sc-action-card:nth-child(4){background:linear-gradient(135deg,#fff,#E3EFE7)!important}
+body.sc .sc-actions-grid .sc-action-card h3{font-family:var(--fd);font-weight:800!important}
+body.sc .sc-actions-grid .sc-action-card.sc-action-primary{background:linear-gradient(135deg,#C73A1F,#8E2814)!important;border-color:#C73A1F!important}
+body.sc .sc-action-primary .sc-action-icon{background:rgba(255,255,255,.18)!important}
+body.sc .sc-action-primary .sc-action-icon svg{stroke:#fff!important}
+@media(max-width:760px){
+ .schd-brand b{font-size:15px!important}.schd-logo{width:30px;height:30px}
+ .schd-shop{display:none!important}
+ body.sc .schd .schd-add{padding:9px 14px;font-size:13px}
+ .scstrip>div{padding:5px 12px;gap:16px}
+ body.sc .sc-hero{padding:22px 18px}
+}
