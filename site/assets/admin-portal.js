@@ -10,12 +10,14 @@
  add("Tools",[["tools","Warehouse and finance"]],"Money");
  add("Customers",[["customers","All customers"],["crm","CRM"]],"Sellers");
  add("Money",[["checks","Money checks"]]);
+ add("Sellers",[["resale","Managed resale"]]);
+ add("Customers",[["cases","Support and disputes"]]);
  add("Settings",[["audit","Audit trail"]]);
- Object.assign(SAI,{crm:"M4 4h16v16H4zM8 9h8M8 13h8M8 17h5",boards:"M4 20V10h4v10zM10 20V4h4v16zM16 20v-7h4v7z",customers:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",checks:"M5 4h14v16H5zM8 9h8M8 13h8M8 17l2 2 4-4",audit:"M12 7v5l3 2M12 3a9 9 0 1 0 9 9",approvals:"M9 12l2 2 4-4M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6z",sellers:"M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6",invites:"M3 6h18v12H3zM3 7l9 6 9-6",mail:"M4 4h16v12H8l-4 4zM8 9h8M8 12h5",subs:"M16 11a4 4 0 1 0-8 0M4 21c0-4 4-6 8-6s8 2 8 6M19 8v4M21 10h-4",tools:"M14 7a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-2-2z"});
- Object.assign(SAT,{crm:"History, notes, follow-ups and support tickets. Nothing here sends a message.",boards:"Sales, money, stock, warehouse, customers, marketing and countries, from your real records.",customers:"Everyone with an account, with their orders and amount paid.",checks:"Orders and balances that need a second look. Nothing is changed here.",audit:"Who did what in admin, and when.",approvals:"Listings, seller applications, ID checks and cash outs waiting for you.",sellers:"Every shop, with WhatsApp and email contact.",
+ Object.assign(SAI,{resale:"M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8",cases:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v5M12 16v1",crm:"M4 4h16v16H4zM8 9h8M8 13h8M8 17h5",boards:"M4 20V10h4v10zM10 20V4h4v16zM16 20v-7h4v7z",customers:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",checks:"M5 4h14v16H5zM8 9h8M8 13h8M8 17l2 2 4-4",audit:"M12 7v5l3 2M12 3a9 9 0 1 0 9 9",approvals:"M9 12l2 2 4-4M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6z",sellers:"M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6",invites:"M3 6h18v12H3zM3 7l9 6 9-6",mail:"M4 4h16v12H8l-4 4zM8 9h8M8 12h5",subs:"M16 11a4 4 0 1 0-8 0M4 21c0-4 4-6 8-6s8 2 8 6M19 8v4M21 10h-4",tools:"M14 7a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-2-2z"});
+ Object.assign(SAT,{resale:"Pickups, inspection, items on sale and seller shares.",cases:"Questions and order disputes from customers. Refunds are still made in Payments.",crm:"History, notes, follow-ups and support tickets. Nothing here sends a message.",boards:"Sales, money, stock, warehouse, customers, marketing and countries, from your real records.",customers:"Everyone with an account, with their orders and amount paid.",checks:"Orders and balances that need a second look. Nothing is changed here.",audit:"Who did what in admin, and when.",approvals:"Listings, seller applications, ID checks and cash outs waiting for you.",sellers:"Every shop, with WhatsApp and email contact.",
   invites:"Invite a seller by WhatsApp or email. Each invitation creates a one-use supplier code.",mail:"Write to sellers, members or subscribers, and see what was sent.",
   subs:"People who signed up for the newsletter.",tools:"Open the other admin screens."});
- const MINE={crm:["admin_crm_list_v1"],boards:["admin_dashboards_v1"],customers:["admin_customers_v1"],checks:["admin_money_checks_v1"],audit:["admin_audit_v1"],approvals:["admin_approval_queue"],sellers:["admin_sellers"],invites:["admin_invites"],mail:["admin_mail_log"],subs:["admin_subscribers"]};
+ const MINE={resale:["admin_mr_list_v1"],cases:["admin_case_list_v1"],crm:["admin_crm_list_v1"],boards:["admin_dashboards_v1"],customers:["admin_customers_v1"],checks:["admin_money_checks_v1"],audit:["admin_audit_v1"],approvals:["admin_approval_queue"],sellers:["admin_sellers"],invites:["admin_invites"],mail:["admin_mail_log"],subs:["admin_subscribers"]};
  const redraw=()=>{if(VN=="sadmin"&&vw.open)renderView()};
  const why=e=>{const m=(e&&e.message)||String(e);return /schema cache|does not exist/i.test(m)?"Run backend/supabase-admin-portal.sql in Supabase to switch this on.":/daily_limit/.test(m)?"Daily email limit reached. Try again tomorrow.":/missing_details/.test(m)?"Fill in every field.":m};
  const load0=saLoad;
@@ -46,6 +48,11 @@
  const finder=label=>`<input id="ap_find" class="apfind" type="search" placeholder="${label}" aria-label="${label}">`;
 
  const page={
+  resale(d){if(!d)return "";const P=d.pickups||[],I=d.items||[],ps={booked:"Booked",collected:"Collected",received:"At hub",closed:"Finished",cancelled:"Cancelled"},is={received:"Received",inspected:"Inspected",listed:"On sale",rejected:"Not accepted",returned:"Returned"};
+   const age=t=>Math.floor((Date.now()-new Date(t))/864e5),btn=(a,l)=>`<button class="btn sm o" data-ap="${a}">${l}</button>`;
+   return box(`Pickups (${P.length})`,table(["Seller","Pickup","Items","Status",""],P.map(p=>`<tr><td><b>${e2(p.email)}</b><br><small>${e2(p.phone)}</small></td><td>${e2(p.city)}, ${e2(p.address)}<br><small>${e2(p.slot)}</small></td><td>${p.items} (${p.bags} bags)<br><small>${e2(p.category)}</small></td><td>${ps[p.status]||e2(p.status)}</td><td>${p.status=="cancelled"?"":(p.status=="booked"?btn("mrpick:"+p.id+":collected","Collected"):"")+btn("mradd:"+p.id,"Add item")+(p.status=="closed"?"":btn("mrpick:"+p.id+":closed","Finish"))}</td></tr>`),"No pickups yet."))+
+   box(`Items (${I.length})`,table(["Seller","Item","Status","Days","Sale","Seller share",""],I.map(i=>`<tr><td>${e2(i.email)}</td><td><b>${e2(i.title)}</b>${i.note?"<br><small>"+e2(i.note)+"</small>":""}${i.listing_id?"<br><small>Listing "+i.listing_id+"</small>":""}</td><td>${is[i.status]||e2(i.status)}</td><td>${age(i.received_at)}</td><td>${i.sold_price?money(i.sold_price):""}</td><td>${i.paid_at?"Paid "+money(i.paid_amount):i.share?money(i.share):""}</td><td>${i.paid_at?"":(i.share?btn("mrpaid:"+i.id,"Record payout"):btn("mrit:"+i.id+":inspected","Inspected")+btn("mrit:"+i.id+":listed","On sale")+btn("mrit:"+i.id+":rejected","Reject")+btn("mrit:"+i.id+":returned","Returned"))}</td></tr>`),"No items received yet."))},
+  cases(l){if(!l)return "";return box(`Support and disputes (${l.filter(c=>c.status=="open").length} open)`,table(["From","About","Message","Reply","Status",""],l.map(c=>`<tr><td><b>${e2(c.email)}</b><br><small>${day(c.created_at)}</small></td><td>${c.kind=="dispute"?"Order "+e2(c.order_ref):"Question"}</td><td>${e2(c.body)}</td><td>${e2(c.reply)}</td><td>${e2(c.status)}</td><td><button class="btn sm o" data-ap="case:${c.id}:open">Reply</button> <button class="btn sm o" data-ap="case:${c.id}:resolved">Resolve</button> <button class="btn sm o" data-ap="case:${c.id}:rejected">Close</button></td></tr>`),"No requests yet."))},
   crm(d){if(!d)return "";const P=CRM.p,now=Date.now(),days=t=>t?(now-new Date(t))/864e5:Infinity;
    const kinds={note:"Note",followup:"Follow-up",ticket:"Support ticket"};
    const entry=e=>`<tr><td>${day(e.created_at)}</td><td>${kinds[e.kind]||e2(e.kind)}</td><td>${e2(e.body)}</td><td>${e.due?day(e.due):""}</td><td>${e.kind=="note"?"":`<button class="btn sm o" data-ap="${e.done_at?"crmopen":"crmdone"}:${e.id}">${e.done_at?"Reopen":"Done"}</button>`}</td></tr>`;
@@ -91,6 +98,15 @@
  VIEWS.sadmin.click=async function(e,a){
   const b=e.target.closest("[data-ap]");if(!b)return click0&&click0.call(this,e,a);
   const s=b.dataset.ap,i=s.indexOf(":"),act=s.slice(0,i),id=s.slice(i+1);if(b.disabled)return;
+  if(act=="mradd"){const n=prompt("Item received. Short name:");if(n&&n.trim()&&await run("admin_mr_add_v1",{p_pickup:+id,p_title:n.trim()},"Item added"))reload();return}
+  if(act=="mrpick"){const[p,st]=id.split(":");if(await run("admin_mr_pickup_v1",{p_id:+p,p_status:st},"Updated"))reload();return}
+  if(act=="mrit"){const[p,st]=id.split(":");let listing=null,note=null;
+   if(st=="listed"){const x=prompt("Listing number of the piece now on sale:");if(!x)return;listing=+x;if(!(listing>0)){toast("Type the listing number");return}}
+   else{const x=prompt("Note for the seller (condition or reason). Leave empty for none.","");if(x===null)return;note=x.trim()||null}
+   if(await run("admin_mr_item_v1",{p_id:+p,p_status:st,p_note:note,p_listing:listing},"Updated"))reload();return}
+  if(act=="mrpaid"){if(confirm("Have you already sent the seller their share? This only records it; no money moves.")&&await run("admin_mr_paid_v1",{p_id:+id},"Payout recorded"))reload();return}
+  if(act=="case"){const[p,st]=id.split(":");const x=prompt("Reply the customer will see:","");if(x===null)return;
+   if(await run("admin_case_set_v1",{p_id:+p,p_status:st,p_reply:x.trim()||null},"Saved"))reload();return}
   if(act=="crmclose"){CRM.p=null;return redraw()}
   if(act=="crmsee"){const r=await CLOUD.sb.rpc("admin_crm_person_v1",{p_user:id});if(r.error)return toast(why(r.error));CRM.p=r.data;return redraw()}
   if(act=="crmadd"||act=="crmdone"||act=="crmopen"){

@@ -8,7 +8,7 @@
 
    Bump V on every release; old caches are deleted on activate. */
 
-const V = 'ook-site-v94';
+const V = 'ook-site-v95';
 const IMG = 'ook-img-v2';
 const API = 'ook-api-v2';
 const KEEP = [V, IMG, API];
