@@ -22,9 +22,9 @@
   };
   const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
   const GROUPS = [
-    ["Shop", [["index.html", "home", "Home"], ["shop.html", "shop", "Browse"], ["saved.html", "heart", "Saved"], ["bag.html", "bag", "Bag"], ["orders.html", "box", "My orders"], ["account.html", "user", "Account"]]],
+    ["Shop", [["index.html", "home", "Home"], ["shop.html", "shop", "Browse"], ["saved.html", "heart", "Saved"], ["checkout.html", "bag", "Bag"], ["orders.html", "box", "My orders"], ["account.html", "user", "Account"]]],
     ["Sell", [["seller-central.html", "store", "Seller Central"], ["seller-central.html#add", "plus", "List an item"], ["inventory.html", "list", "Inventory"], ["shipping-labels.html", "truck", "Shipping"], ["finance.html", "money", "Finance"], ["my-resale.html", "spin", "Sell it for me"]]],
-    ["Help", [["help.html", "help", "Help"], ["shipping.html", "truck", "Delivery"], ["returns.html", "back", "Returns"], ["https://wa.me/447708213434", "chat", "WhatsApp"]]]
+    ["Help", [["promise.html", "help", "Our promise"], ["club.html", "help", "Private Club"], ["help-center.html", "help", "Help"], ["shipping.html", "truck", "Delivery"], ["returns.html", "back", "Returns"], ["https://wa.me/447708213434", "chat", "WhatsApp"]]]
   ];
   const css = `
 .apm{position:fixed;inset:0;border:0!important;padding:0!important;margin:auto!important;height:fit-content;width:min(560px,100%);max-width:100%;max-height:86vh;border-radius:24px;background:#F5F1E8!important;color:#16130F;box-shadow:0 24px 70px rgba(22,19,15,.35);overflow:auto;font-family:var(--fb,system-ui)}
